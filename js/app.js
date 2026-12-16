@@ -50,9 +50,12 @@ function renderPythonCode(source){const esc=s=>String(s).replace(/[&<>"]/g,c=>({
 const libraryGrid=$("#algorithmGrid");
 libraryExtra.forEach((a,i)=>{const card=document.createElement("article");card.className="algorithm-card";card.dataset.level=a.level;card.dataset.search=a.search+" "+a.name+" "+a.tag;card.dataset.libraryId=a.id;card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-label",a.name+"の解説を開く");card.innerHTML='<div class="algo-card-top"><span class="level-tag '+a.level+'">'+(a.level==="intermediate"?"初級〜中級":"上級")+'</span><span class="algo-number">A—'+String(i+9).padStart(2,"0")+'</span></div><h3>'+a.name+'</h3><p>'+a.summary+'</p><div class="algo-meta"><span>'+a.tag+'</span><span>'+a.complexity+'</span></div><span class="library-card-open">解説を見る →</span>';libraryGrid.append(card);});
 const libraryDialog=document.createElement("dialog");libraryDialog.className="library-dialog";libraryDialog.id="libraryDialog";libraryDialog.innerHTML='<div class="library-dialog-head"><div><span class="mini-label">ALGORITHM GUIDE</span><span class="library-dialog-level" id="libraryLevel"></span><h2 id="libraryTitle"></h2><p id="librarySummary"></p></div><button type="button" class="dialog-close" id="libraryClose" aria-label="閉じる">×</button></div><div class="library-dialog-body" id="libraryDetailBody"></div>';document.body.append(libraryDialog);
-function openLibraryDetail(card){const title=card.querySelector("h3")?.textContent||"";const extra=libraryExtra.find(a=>a.id===card.dataset.libraryId);const d=extra||libraryDetails[title];if(!d){toast("この項目の解説は準備中です。");return;}const level=card.dataset.level==="beginner"?"入門":card.dataset.level==="intermediate"?"初級〜中級":"上級";$("#libraryLevel").textContent=level+" · "+(extra?.tag||"基本アルゴリズム");$("#libraryTitle").textContent=title;$("#librarySummary").textContent=extra?.summary||card.querySelector("p")?.textContent||"";const steps=d.steps||[];$("#libraryDetailBody").innerHTML='<section class="library-detail-section"><h3>どんなときに使う？</h3><p>'+safeLibraryText(d.use)+'</p></section><section class="library-detail-section"><h3>基本の考え方</h3><p>'+safeLibraryText(d.idea)+'</p></section>'+(steps.length?'<section class="library-detail-section"><h3>手順</h3><ol>'+steps.map(x=>'<li>'+safeLibraryText(x)+'</li>').join("")+'</ol></section>':'')+'<section class="library-detail-section"><h3>計算量</h3><p>'+safeLibraryText(d.complex)+'</p><div class="library-complexity">'+safeLibraryText(extra?.complexity||card.querySelector(".algo-meta span:last-child")?.textContent||"")+'</div></section><section class="library-detail-section"><h3>実装例（Python 3）</h3><pre class="library-code"><code>'+renderPythonCode(d.code)+'</code></pre><button type="button" class="button button-secondary library-copy" id="libraryCopy">コードをコピー</button></section><section class="library-detail-section library-warning"><h3>よくある注意点</h3><p>'+safeLibraryText(d.pitfalls)+'</p></section><details class="library-check"><summary>理解度チェック：考えてみよう</summary><p>'+safeLibraryText(d.check)+'</p><button type="button" id="libraryShowAnswer" class="text-button">答えを見る</button><p id="libraryAnswer" hidden>'+safeLibraryText(d.answer)+'</p></details>';$("#libraryCopy",libraryDialog)?.addEventListener("click",()=>{if(!navigator.clipboard?.writeText){toast("この環境ではコピーできません。");return;}navigator.clipboard.writeText(d.code).then(()=>toast("コードをコピーしました。")).catch(()=>toast("コピーできませんでした。"));});$("#libraryShowAnswer",libraryDialog)?.addEventListener("click",()=>{$("#libraryAnswer",libraryDialog).hidden=false;});libraryDialog.showModal();}
-libraryGrid.addEventListener("click",e=>{const card=e.target.closest(".algorithm-card");if(card)openLibraryDetail(card);});
-libraryGrid.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("algorithm-card")){e.preventDefault();openLibraryDetail(e.target);}});
+function openLibraryDetail(card){const title=card.querySelector("h3")?.textContent||"";const extra=libraryExtra.find(a=>a.id===card.dataset.libraryId);const d=extra||libraryDetails[title];if(!d){toast("この項目の解説は準備中です。");return;}const level=card.dataset.level==="beginner"?"入門":card.dataset.level==="intermediate"?"初級〜中級":"上級";$("#libraryLevel").textContent=level+" · "+(extra?.tag||"基本アルゴリズム");$("#libraryTitle").textContent=title;$("#librarySummary").textContent=extra?.summary||card.querySelector("p")?.textContent||"";const steps=d.steps||[];$("#libraryDetailBody").innerHTML='<section class="library-detail-section"><h3>どんなときに使う？</h3><p>'+safeLibraryText(d.use)+'</p></section><section class="library-detail-section"><h3>基本の考え方</h3><p>'+safeLibraryText(d.idea)+'</p></section>'+(steps.length?'<section class="library-detail-section"><h3>手順</h3><ol>'+steps.map(x=>'<li>'+safeLibraryText(x)+'</li>').join("")+'</ol></section>':'')+'<section class="library-detail-section"><h3>計算量</h3><p>'+safeLibraryText(d.complex)+'</p><div class="library-complexity">'+safeLibraryText(extra?.complexity||card.querySelector(".algo-meta span:last-child")?.textContent||"")+'</div></section><section class="library-detail-section"><h3>実装例（Python 3）</h3><pre class="library-code"><code>'+renderPythonCode(d.code)+'</code></pre><button type="button" class="button button-secondary library-copy" id="libraryCopy">コードをコピー</button></section><section class="library-detail-section library-warning"><h3>よくある注意点</h3><p>'+safeLibraryText(d.pitfalls)+'</p></section><details class="library-check"><summary>理解度チェック：考えてみよう</summary><p>'+safeLibraryText(d.check)+'</p><button type="button" id="libraryShowAnswer" class="text-button">答えを見る</button><p id="libraryAnswer" hidden>'+safeLibraryText(d.answer)+'</p></details>';$("#libraryCopy",libraryDialog)?.addEventListener("click",()=>{if(!navigator.clipboard?.writeText){toast("この環境ではコピーできません。");return;}navigator.clipboard.writeText(d.code).then(()=>toast("コードをコピーしました。")).catch(()=>toast("コピーできませんでした。"));});$("#libraryShowAnswer",libraryDialog)?.addEventListener("click",()=>{$("#libraryAnswer",libraryDialog).hidden=false;});try{libraryDialog.showModal();}catch(error){libraryDialog.setAttribute('open','');libraryDialog.style.display='block';}}
+$(".algorithm-card",libraryGrid).forEach(card=>{
+  const openCard=()=>{try{openLibraryDetail(card);}catch(error){console.error("[AlgoNavi] Library detail error:",error);toast("解説を開けませんでした。ページを再読み込みしてください。");}};
+  card.addEventListener("click",openCard);
+  card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openCard();}});
+});
 $("#libraryClose").addEventListener("click",()=>libraryDialog.close());libraryDialog.addEventListener("click",e=>{if(e.target===libraryDialog)libraryDialog.close();});
 
 let filter="all";const cards=$$(".algorithm-card");cards.forEach(c=>{c.tabIndex=0;c.setAttribute("role","button");c.setAttribute("aria-label",(c.querySelector("h3")?.textContent||"アルゴリズム")+"の解説を開く");if(!c.querySelector(".library-card-open")){const link=document.createElement("span");link.className="library-card-open";link.textContent="解説を見る →";c.append(link);}});function filterAlgorithms(){const q=$("#algorithmSearch").value.trim().toLowerCase();let count=0;cards.forEach(c=>{const ok=(filter==="all"||c.dataset.level===filter)&&(!q||(c.dataset.search+" "+c.textContent).toLowerCase().includes(q));c.hidden=!ok;if(ok)count++;});$("#emptyState").hidden=count!==0;}
@@ -142,44 +145,63 @@ $("#questionMode").addEventListener("click",()=>{diagnosisState.mode="questions"
 $("#textMode").addEventListener("click",()=>{diagnosisState.mode="text";diagnosisForm();});
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function renderChart(h){const el=$("#ratingChart");if(!h.length){el.innerHTML='<div class="chart-empty">レーティング履歴がありません。</div>';return;}const w=760,H=220,p=24,vals=h.map(x=>Number(x.NewRating??0)).filter(Number.isFinite),min=Math.min(0,...vals),max=Math.max(400,...vals),x=i=>p+i*(w-2*p)/Math.max(1,vals.length-1),y=v=>H-p-(v-min)/(max-min||1)*(H-2*p),pts=h.map((v,i)=>x(i)+","+y(Number(v.NewRating??0))).join(" ");el.innerHTML='<svg viewBox="0 0 '+w+' '+H+'" role="img" aria-label="レーティング推移"><polyline points="'+pts+'" fill="none" stroke="#b6ef43" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+h.map((v,i)=>'<circle cx="'+x(i)+'" cy="'+y(Number(v.NewRating??0))+'" r="3" fill="#b6ef43"/>').join("")+'</svg><div class="chart-axis"><span>'+esc(h[0].EndTime||"")+'</span><span>'+esc(h[h.length-1].EndTime||"")+'</span></div>';}
-async function fetchJsonWithTimeout(url,ms=12000){
+async function fetchJsonWithTimeout(url,ms=15000){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),ms);
- try{const response=await fetch(url,{signal:controller.signal,cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);return await response.json();}
- finally{clearTimeout(timer);}
+ try{
+  const response=await fetch(url,{signal:controller.signal,cache:"no-store",mode:"cors"});
+  if(!response.ok)throw new Error("HTTP "+response.status+" ("+new URL(url).hostname+")");
+  return await response.json();
+ }catch(error){
+  if(error.name==="AbortError")throw new Error("通信がタイムアウトしました ("+new URL(url).hostname+")");
+  if(error instanceof TypeError)throw new Error("通信できませんでした。ネットワークまたはAPI側の接続制限を確認してください ("+new URL(url).hostname+")");
+  throw error;
+ }finally{clearTimeout(timer);}
+}
+function atcoderStatus(message,kind=""){
+ let el=$("#atcoderConnectionStatus");
+ if(!el){
+  el=document.createElement("p");el.id="atcoderConnectionStatus";el.className="atcoder-connection-status";
+  $(".connect-form")?.insertAdjacentElement("afterend",el);
+ }
+ el.textContent=message;el.dataset.state=kind;
 }
 async function loadAtcoder(u,force=false){
  const key="algonavi-atcoder-data-"+u,c=localStorage.getItem(key);
- if(c&&!force){try{const d=JSON.parse(c);if(Date.now()-d.savedAt<900000){render(d);return;}}catch{}}
+ if(c&&!force){
+  try{const d=JSON.parse(c);if(Date.now()-d.savedAt<900000){render(d);atcoderStatus("接続済み："+u+"（保存データを表示中）","success");return;}}catch{}
+ }
  $("#submissionNote").textContent="取得中…";
  $("#ratingChart").innerHTML='<div class="chart-empty">AtCoderからデータを取得しています…</div>';
  $("#contestList").innerHTML='<div class="chart-empty">コンテスト履歴を取得しています…</div>';
+ atcoderStatus("接続中："+u+" …");
  const encoded=encodeURIComponent(u);
  try{
   let history,lastError;
-  const historyUrls=[
-   "https://kenkoooo.com/atcoder/proxy/users/"+encoded+"/history/json",
-   "https://atcoder.jp/users/"+encoded+"/history/json"
-  ];
+  const historyUrls=["https://kenkoooo.com/atcoder/proxy/users/"+encoded+"/history/json"];
   for(const url of historyUrls){
    try{const data=await fetchJsonWithTimeout(url);if(!Array.isArray(data))throw new Error("履歴データの形式が不正です");history=data;break;}
    catch(e){lastError=e;console.warn("[AlgoNavi] AtCoder history endpoint failed:",url,e);}
   }
-  if(!history)throw new Error(lastError?.name==="AbortError"?"データ取得がタイムアウトしました。":"ユーザー名が正しいか確認してください。AtCoderの履歴を取得できませんでした。");
-  let submissions=[];
+  if(!history)throw new Error(lastError?.message||"AtCoderの公開履歴を取得できませんでした。ユーザー名を確認してください。");
+  let submissions=[],submissionError="";
   try{
    await new Promise(ok=>setTimeout(ok,1100));
    const from=Math.floor(Date.now()/1000-90*86400);
-   const data=await fetchJsonWithTimeout("https://kenkoooo.com/atcoder/atcoder-api/v3/user/submissions?user="+encoded+"&from_second="+from,15000);
-   if(Array.isArray(data))submissions=data;
-  }catch(e){console.warn("[AlgoNavi] Submission data unavailable:",e);}
+   const data=await fetchJsonWithTimeout("https://kenkoooo.com/atcoder/atcoder-api/v3/user/submissions?user="+encoded+"&from_second="+from,18000);
+   if(!Array.isArray(data))throw new Error("提出データの形式が不正です");
+   submissions=data;
+  }catch(e){submissionError=e.message||"提出データを取得できませんでした";console.warn("[AlgoNavi] Submission data unavailable:",e);}
   const ac=submissions.filter(s=>s.result==="AC"),unique=new Set(ac.map(s=>s.problem_id));
-  const d={history,submissions:submissions.length,acCount:unique.size,savedAt:Date.now()};
+  const d={history,submissions:submissions.length,acCount:submissionError?null:unique.size,submissionError,savedAt:Date.now()};
   localStorage.setItem(key,JSON.stringify(d));
   render(d);
+  atcoderStatus(submissionError?"レーティング履歴は取得できました。提出データのみ取得失敗："+submissionError:"連携成功："+u+" の公開データを取得しました。","success");
  }catch(e){
+  const message=e.message||"データ取得に失敗しました。";
   $("#submissionNote").textContent="取得できませんでした";
-  $("#ratingChart").innerHTML='<div class="chart-empty">'+esc(e.message||"データ取得に失敗しました。")+'<br>ユーザー名と通信環境を確認して再試行してください。</div>';
+  $("#ratingChart").innerHTML='<div class="chart-empty">'+esc(message)+'<br>ユーザー名と通信環境を確認して再試行してください。</div>';
   $("#contestList").innerHTML='<div class="chart-empty">コンテスト履歴を表示できません。</div>';
+  atcoderStatus("連携失敗："+message,"error");
   toast("AtCoder連携に失敗しました。");
  }
 }
@@ -188,11 +210,11 @@ function render(d){
  $("#currentRating").textContent=last.NewRating??"—";
  $("#highestRating").textContent=ratings.length?Math.max(...ratings):"—";
  $("#contestCount").textContent=h.length;
- $("#acCount").textContent=d.acCount??"—";
- $("#recentAc").textContent=d.acCount??"—";
+ $("#acCount").textContent=d.acCount===null?"—":(d.acCount??"—");
+ $("#recentAc").textContent=d.acCount===null?"—":(d.acCount??"—");
  $("#ratingRank").textContent=last.Place?"最終順位 "+last.Place:(h.length?"AtCoderレーティング履歴":"連携済み・Ratedコンテスト参加履歴なし");
- $("#submissionNote").textContent=(d.submissions??0)+"件の提出を確認"+((d.submissions??0)===0?"（提出データ未取得の可能性あり）":"");
- $("#difficultyStats").textContent="今後拡張";
+ $("#submissionNote").textContent=d.submissionError?"提出データを取得できません："+d.submissionError:(d.submissions??0)+"件の提出を確認";
+ $("#difficultyStats").textContent=d.submissionError?"未取得":"集計準備中";
  $("#lastSynced").textContent=new Date(d.savedAt).toLocaleString("ja-JP");
  renderChart(h);
  $("#contestList").innerHTML=h.slice(-8).reverse().map(x=>'<div class="contest-row"><div><b>'+esc(x.ContestName||x.ContestScreenName||"Contest")+'</b><small>'+esc(x.EndTime||"")+'</small></div><strong>'+esc(x.NewRating??"—")+'</strong></div>').join("")||(h.length===0?'<div class="chart-empty">連携済みです。Ratedコンテストの参加履歴はまだありません。</div>':'<div class="chart-empty">コンテスト履歴がありません。</div>');
