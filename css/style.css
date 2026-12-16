@@ -238,3 +238,20 @@ body.dark .account-menu button{color:#eef0e9}
 .topbar .theme-toggle:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
 .topbar .account-menu{z-index:60}
 @media(prefers-reduced-motion:reduce){.page.active{animation:none}}
+
+/* Account menu and profile settings */
+.topbar-right{position:relative}
+.account-menu{top:calc(100% + 10px);right:0;min-width:230px;padding:9px;border-radius:12px}
+.account-menu-user{display:grid;gap:4px;padding:11px 10px 13px;border-bottom:1px solid var(--line);margin-bottom:5px}
+.account-menu-user strong{font-size:12px;color:var(--ink)}
+.account-menu-user small{font-size:9px;color:var(--muted);overflow-wrap:anywhere}
+.account-menu button{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 10px;font-size:10px;border-radius:7px;cursor:pointer}
+.account-menu button span{color:var(--accent);font-size:13px}
+.account-menu button:hover{background:var(--soft)}
+.settings-dialog #profileSettingsForm{display:grid;gap:13px;padding:14px 29px 8px}
+.settings-dialog #profileSettingsForm label{display:grid;gap:6px;font-size:10px;font-weight:800;color:var(--muted)}
+.settings-dialog #profileSettingsForm input,.settings-dialog #profileSettingsForm select{width:100%;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);padding:11px 12px;font-size:12px;outline:none}
+.settings-dialog #profileSettingsForm input:focus,.settings-dialog #profileSettingsForm select:focus{border-color:var(--accent)}
+.settings-dialog #profileEmail{opacity:.75}
+body.dark .settings-dialog #profileSettingsForm label{color:#c3c9bb}
+@media(max-width:680px){.account-menu{top:calc(100% + 8px);right:0}.account-menu-user{padding:9px}}
