@@ -35,9 +35,11 @@ def __an_input(prompt=""):
 sys.stdout = __an_buffer
 sys.stderr = __an_buffer
 builtins.input = __an_input
+__algonavi_had_error = False
 try:
     exec(compile(__algonavi_code, "<AlgoNavi>", "exec"), {"__name__": "__main__"})
 except BaseException:
+    __algonavi_had_error = True
     traceback.print_exc()
 finally:
     sys.stdout = __an_old_stdout
@@ -49,7 +51,8 @@ __algonavi_result = __an_buffer.getvalue()
     const result = py.globals.get("__algonavi_result");
     const output = result ? result.toString() : "";
     if(result && result.destroy) result.destroy();
-    const hadError = Boolean(py.globals.get("__algonavi_had_error"));\n    self.postMessage({type:hadError ? "error" : "result",output:output || "(出力なし)"});
+    const hadError = Boolean(py.globals.get("__algonavi_had_error"));
+    self.postMessage({type:hadError ? "error" : "result",output:output || "(出力なし)"});
   }catch(error){
     self.postMessage({type:"error",message:String(error && error.message || error)});
   }
