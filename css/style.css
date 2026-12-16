@@ -337,3 +337,29 @@ body.dark .diagnosis-option input:checked+span{background:#382820}
 .local-ai-note{margin:10px 0 0}
 body.dark .local-ai-panel{background:#151a14}
 @media(max-width:520px){.local-ai-head{flex-direction:column}.local-ai-actions{align-items:flex-start;flex-direction:column}}
+
+/* Refined AI-first problem analysis layout */
+.diagnosis-workspace{padding:clamp(17px,3vw,30px);margin:22px 0 20px}
+.diagnosis-work-head{align-items:center;margin-bottom:18px}
+.diagnosis-work-head p{max-width:620px}
+.diagnosis-mode-tabs{margin:14px 0 20px;gap:8px}
+.diagnosis-text-view{max-width:900px;margin:0 auto}
+.diagnosis-text-view>label{font-size:12px;margin-bottom:9px}
+.diagnosis-text-view textarea{min-height:230px;padding:17px;font-size:12px;line-height:1.9}
+.diagnosis-text-hint{margin:8px 0 18px;font-size:10px}
+.local-ai-panel{margin-top:18px;padding:clamp(15px,2.5vw,23px);display:grid;gap:12px}
+.local-ai-head{align-items:center}
+.local-ai-head h3{font-size:17px;margin:6px 0}
+.local-ai-head p{font-size:10px}
+.local-ai-actions{margin:0;align-items:center;gap:14px}
+.local-ai-actions .button{min-height:43px;padding:0 18px}
+.local-ai-actions span{font-size:10px}
+.local-ai-progress{margin:0}
+.local-ai-panel>label{margin:0;font-size:11px}
+.local-ai-followup{display:grid;gap:7px;margin-top:4px}
+.local-ai-followup-row{display:flex;gap:8px;align-items:stretch}
+.local-ai-followup-row input{min-width:0;flex:1}
+.local-ai-followup-row button{flex:none}
+.local-ai-answer{margin:0;padding:clamp(14px,2.5vw,22px);font-size:12px;line-height:2;max-height:none}
+.local-ai-note{margin:0;padding-top:10px;border-top:1px solid var(--line);font-size:9px}
+@media(max-width:600px){.diagnosis-work-head{align-items:flex-start}.local-ai-actions{align-items:stretch;flex-direction:column}.local-ai-actions .button{width:100%}.local-ai-followup-row{flex-direction:column}.local-ai-followup-row button{width:100%}}
