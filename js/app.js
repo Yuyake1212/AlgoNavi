@@ -40,25 +40,8 @@
   const savedLanguage = localStorage.getItem("algonavi-language");
   if (savedLanguage === "python" || savedLanguage === "cpp") languageSelect.value = savedLanguage;
   const codeTemplates = {
-    python: "n = int(input())
-a = list(map(int, input().split()))
-
-print(sum(a))",
-    cpp: "#include <bits/stdc++.h>
-using namespace std;
-
-int main() {
-    int n;
-    cin >> n;
-    long long sum = 0;
-    for (int i = 0; i < n; i++) {
-        long long x;
-        cin >> x;
-        sum += x;
-    }
-    cout << sum << endl;
-    return 0;
-}"
+    python: "n = int(input())\\na = list(map(int, input().split()))\\n\\nprint(sum(a))",
+    cpp: "#include <bits/stdc++.h>\\nusing namespace std;\\n\\nint main() {\\n    int n;\\n    cin >> n;\\n    long long sum = 0;\\n    for (int i = 0; i < n; i++) {\\n        long long x;\\n        cin >> x;\\n        sum += x;\\n    }\\n    cout << sum << endl;\\n    return 0;\\n}"
   };
   languageSelect.addEventListener("change", () => {
     const lang = languageSelect.value;
