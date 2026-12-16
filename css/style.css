@@ -225,3 +225,16 @@ body.dark .account-menu button{color:#eef0e9}
  .io-panel textarea{min-height:100px}.stats-grid{gap:7px}.stat-card{padding:14px}.stat-card strong{font-size:26px}
  .notice-tag{display:none}.notice-panel{align-items:flex-start}
 }
+
+/* Essential navigation visibility: keep inactive views out of the document flow. */
+.page{display:none}
+.page.active{display:block;animation:page-arrive .24s ease both}
+@keyframes page-arrive{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.topbar .theme-toggle{
+ width:34px;height:34px;display:grid;place-items:center;flex:none;
+ border:1px solid var(--line);border-radius:8px;background:var(--paper);
+ color:var(--ink);font-size:16px;cursor:pointer;transition:.18s
+}
+.topbar .theme-toggle:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+.topbar .account-menu{z-index:60}
+@media(prefers-reduced-motion:reduce){.page.active{animation:none}}
