@@ -271,3 +271,49 @@ body.dark .settings-dialog #profileSettingsForm label{color:#c3c9bb}
 #accountAvatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
 body.dark .avatar-editor{background:#111711}
 @media(max-width:430px){.avatar-editor{align-items:flex-start}.avatar-preview{width:54px;height:54px}}
+
+/* Algorithm diagnosis workspace */
+.diagnosis-workspace{margin:22px 0 18px;padding:25px;background:var(--paper);border:1px solid var(--line);border-radius:12px;scroll-margin-top:85px}
+.diagnosis-work-head{display:flex;justify-content:space-between;gap:18px;align-items:flex-start}
+.diagnosis-work-head h2{font-size:clamp(21px,2.5vw,29px);letter-spacing:-1px;margin:8px 0 5px}
+.diagnosis-work-head p,.diagnosis-text-hint{font-size:10px;color:var(--muted);line-height:1.8;margin:0}
+.diagnosis-close{width:32px;height:32px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--muted);font-size:20px;cursor:pointer}
+.diagnosis-mode-tabs{display:flex;gap:7px;border-bottom:1px solid var(--line);margin:22px 0 18px;padding-bottom:10px}
+.diagnosis-mode-tabs button{padding:9px 13px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--muted);font-size:10px;font-weight:700;cursor:pointer}
+.diagnosis-mode-tabs button.active{background:var(--soft);border-color:var(--line);color:var(--accent-dark)}
+.diagnosis-fields{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.diagnosis-field{min-width:0;border:1px solid var(--line);border-radius:9px;padding:14px;margin:0}
+.diagnosis-field legend{padding:0 5px;font-size:11px;font-weight:800;color:var(--ink)}
+.diagnosis-field>p{font-size:9px;color:var(--muted);margin:0 0 10px}
+.diagnosis-options{display:flex;flex-wrap:wrap;gap:6px}
+.diagnosis-option{position:relative;cursor:pointer}
+.diagnosis-option input{position:absolute;opacity:0;pointer-events:none}
+.diagnosis-option span{display:block;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:9px;color:var(--muted);transition:.15s}
+.diagnosis-option input:checked+span{border-color:var(--accent);background:var(--soft);color:var(--accent-dark);font-weight:800}
+.diagnosis-option input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.diagnosis-run{margin-top:16px}
+.diagnosis-text-view label{display:block;font-size:11px;font-weight:800;margin-bottom:8px}
+.diagnosis-text-view textarea{display:block;width:100%;resize:vertical;padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:11px/1.8 "Noto Sans JP",sans-serif;outline:0}
+.diagnosis-text-view textarea:focus{border-color:var(--accent)}
+.diagnosis-text-hint{margin-top:7px}
+.diagnosis-results{margin-top:22px}
+.diagnosis-result-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.diagnosis-result-head h3{font-size:19px;margin:5px 0}
+.diagnosis-result-head p{font-size:9px;color:var(--muted);margin:0}
+.diagnosis-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.diagnosis-summary span{padding:11px 13px;border-radius:7px;background:var(--bg);border:1px solid var(--line);min-width:0}
+.diagnosis-summary small,.diagnosis-summary b{display:block}
+.diagnosis-summary small{font:8px "DM Mono",monospace;color:var(--muted);margin-bottom:4px}
+.diagnosis-summary b{font-size:10px;overflow-wrap:anywhere}
+.diagnosis-result-card{display:flex;gap:13px;align-items:flex-start;padding:15px 13px;border:1px solid var(--line);border-radius:8px;margin-top:7px}
+.diagnosis-result-rank{font:10px "DM Mono",monospace;color:var(--accent);padding-top:2px}
+.diagnosis-result-main{flex:1;min-width:0}
+.diagnosis-result-title{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.diagnosis-result-title h4{font-size:12px;margin:0}
+.diagnosis-result-title span{font:8px "DM Mono",monospace;color:var(--muted);text-align:right}
+.diagnosis-result-main ul{padding-left:16px;margin:8px 0 0;color:var(--muted);font-size:9px;line-height:1.8}
+.diagnosis-score{font:8px "DM Mono",monospace;color:var(--accent-dark);white-space:nowrap}
+.diagnosis-caveat,.diagnosis-no-result{margin-top:12px;padding:12px;border-radius:7px;background:var(--bg);color:var(--muted);font-size:9px;line-height:1.8}
+body.dark .diagnosis-option span{background:#111711}
+body.dark .diagnosis-option input:checked+span{background:#382820}
+@media(max-width:680px){.diagnosis-workspace{padding:17px}.diagnosis-fields{grid-template-columns:1fr}.diagnosis-summary{grid-template-columns:1fr}.diagnosis-result-head{align-items:flex-start;flex-direction:column}.diagnosis-result-title{align-items:flex-start;flex-direction:column;gap:4px}}
