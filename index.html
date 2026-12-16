@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f7fb">
+  <meta name="description" content="AtCoder・競技プログラミングのための学習と開発支援ツール AlgoNavi">
+  <title>AlgoNavi — Competitive Programming Toolkit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="AlgoNavi ホーム" data-page="diagnosis">
+        <span class="brand-mark"><span></span><span></span><span></span></span>
+        <span class="brand-name">Algo<span>Navi</span><small>CP TOOLKIT</small></span>
+      </a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="main-nav" aria-label="メインメニュー">
+        <button class="nav-item active" data-page="diagnosis"><span class="nav-icon">⌕</span><span>アルゴリズム診断</span><kbd>01</kbd></button>
+        <button class="nav-item" data-page="editor"><span class="nav-icon">⌘</span><span>コード実行</span><kbd>02</kbd></button>
+        <button class="nav-item" data-page="library"><span class="nav-icon">▤</span><span>アルゴリズム学習</span><kbd>03</kbd></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-note"><span class="live-dot"></span><div><strong>ローカル環境</strong><small>データはこの端末に保存</small></div></div>
+        <button class="theme-toggle" id="themeToggle"><span>◐</span> 外観を切り替える</button>
+        <div class="sidebar-footer">BUILT FOR PROBLEM SOLVERS<br>VERSION 0.1.0 · FOUNDATION</div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="メニュー">☰</button>
+        <div class="breadcrumbs"><span>ALGORITHM WORKSPACE</span><b>/</b><strong id="currentCrumb">アルゴリズム診断</strong></div>
+        <div class="topbar-right"><span class="status-pill"><i></i> SYSTEM READY</span><span class="topbar-divider"></span><span class="user-chip">AN</span></div>
+      </header>
+
+      <section class="page active" id="page-diagnosis">
+        <div class="hero">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-line"></span> THINK · IDENTIFY · SOLVE</div>
+            <h1>解法への道筋を、<br><em>見つけよう。</em></h1>
+            <p>問題の特徴や制約から、使えるアルゴリズムを整理。<br class="desktop-only">「何を使えばいい？」を考える力を育てます。</p>
+            <div class="hero-actions"><button class="button button-primary" data-goto="diagnosis-form">診断をはじめる <span>↗</span></button><button class="text-button" data-page="library">アルゴリズムを探す <span>→</span></button></div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+            <div class="orbit-core"><span>O</span><small>ALGO<br>NAVI</small></div>
+            <div class="float-card float-card-a"><span class="float-icon blue">⌕</span><div><b>Analyze</b><small>Problem structure</small></div></div>
+            <div class="float-card float-card-b"><span class="float-icon purple">⌘</span><div><b>Optimize</b><small>Time complexity</small></div></div>
+            <div class="art-dot dot-a"></div><div class="art-dot dot-b"></div>
+          </div>
+        </div>
+
+        <div class="section-heading" id="diagnosis-form"><div><div class="eyebrow">01 / ALGORITHM DIAGNOSIS</div><h2>どこから考えますか？</h2><p>診断方法を選んで、問題の特徴を整理しましょう。</p></div><span class="section-index">01—03</span></div>
+        <div class="diagnosis-cards">
+          <button class="feature-card diagnosis-card" id="questionMode">
+            <div class="card-top"><span class="feature-icon icon-blue">☷</span><span class="card-arrow">↗</span></div>
+            <span class="card-kicker">GUIDED QUESTIONS</span><h3>質問に答えて診断</h3><p>データの種類・制約・求めるものを選択。条件を整理しながら候補を絞り込みます。</p><span class="card-link">質問形式で進める <b>→</b></span>
+          </button>
+          <button class="feature-card diagnosis-card" id="textMode">
+            <div class="card-top"><span class="feature-icon icon-purple">▤</span><span class="card-arrow">↗</span></div>
+            <span class="card-kicker">PROBLEM ANALYSIS</span><h3>問題文から分析</h3><p>問題文や制約を貼り付けて、重要な条件・典型パターンを整理する準備をします。</p><span class="card-link">問題文を入力する <b>→</b></span>
+          </button>
+        </div>
+        <div class="notice-panel"><span class="notice-symbol">✳</span><div><strong>診断は「答え」ではなく、考えるためのヒント。</strong><p>複数の候補とその根拠を示し、最終的な解法選択をサポートする設計です。</p></div><span class="notice-tag">LEARN THE WHY</span></div>
+        <div class="section-heading compact"><div><div class="eyebrow">QUICK ACCESS</div><h2>すぐに使えるツール</h2></div></div>
+        <div class="quick-grid">
+          <button class="quick-card" data-page="editor"><span class="quick-icon green">{ }</span><span><b>コード実行環境</b><small>Python / C++</small></span><span class="quick-arrow">↗</span></button>
+          <button class="quick-card" data-page="library"><span class="quick-icon orange">▤</span><span><b>アルゴリズム図鑑</b><small>解説・実装例・計算量</small></span><span class="quick-arrow">↗</span></button>
+          <div class="quick-card static-card"><span class="quick-icon pink">⌁</span><span><b>コンテスト用チートシート</b><small>テンプレート・定数・計算量</small></span><span class="coming-soon">COMING SOON</span></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-editor">
+        <div class="page-intro"><div class="eyebrow">02 / CODE PLAYGROUND</div><h1>書いて、試して、<em>確かめる。</em></h1><p>Python・C++のコードを手軽に試せる実行環境を準備しています。</p></div>
+        <div class="editor-toolbar"><div class="editor-tabs"><span class="editor-tab active">main</span><span class="editor-tab-ext">.py / .cpp</span></div><div class="editor-controls"><label for="languageSelect">LANGUAGE</label><select id="languageSelect"><option value="python">Python 3</option><option value="cpp">C++ (GCC)</option></select><button class="button button-primary button-small" id="runCode" disabled>▶ 実行（STEP 3）</button></div></div>
+        <div class="editor-layout"><div class="code-panel"><div class="panel-top"><span><i class="panel-dot"></i> EDITOR</span><span>LOCAL DRAFT</span></div><textarea id="codeInput" spellcheck="false" aria-label="コードエディタ" placeholder="# ここにコードを書けます">n = int(input())
+a = list(map(int, input().split()))
+
+print(sum(a))</textarea><div class="editor-foot"><span>● 自動保存</span><span id="languageHint">Python 3 · 入力を受け取って合計を出力</span></div></div><div class="io-column"><div class="io-panel"><div class="panel-top"><span>STANDARD INPUT</span><span>stdin</span></div><textarea id="stdinInput" spellcheck="false" placeholder="5&#10;1 2 3 4 5">5
+1 2 3 4 5</textarea></div><div class="io-panel output-panel"><div class="panel-top"><span>OUTPUT</span><span class="output-status">待機中</span></div><div class="output-placeholder">実行結果はここに表示されます。</div></div></div></div>
+        <div class="notice-panel"><span class="notice-symbol">ⓘ</span><div><strong>コード実行機能は次の開発ステップで実装します。</strong><p>この画面では入力内容を端末内に自動保存します。現時点では実際のコンパイル・実行は行いません。</p></div></div>
+      </section>
+
+      <section class="page" id="page-library">
+        <div class="page-intro"><div class="eyebrow">03 / ALGORITHM LIBRARY</div><h1>知識をつなげて、<em>武器にする。</em></h1><p>典型アルゴリズムを、使いどころ・計算量・実装と一緒に整理します。</p></div>
+        <div class="library-toolbar"><div class="search-wrap"><span>⌕</span><input id="algorithmSearch" type="search" placeholder="アルゴリズムを検索..."></div><div class="filter-chips" id="filterChips"><button class="filter-chip active" data-filter="all">すべて</button><button class="filter-chip" data-filter="beginner">入門</button><button class="filter-chip" data-filter="intermediate">初級〜中級</button><button class="filter-chip" data-filter="advanced">上級</button></div></div>
+        <div class="algorithm-grid" id="algorithmGrid">
+          <article class="algorithm-card" data-level="beginner" data-search="全探索 brute force 基礎"><div class="algo-card-top"><span class="level-tag beginner">入門</span><span class="algo-number">A—01</span></div><h3>全探索</h3><p>考えられる候補をすべて調べる、最も基本的なアプローチ。</p><div class="algo-meta"><span>探索</span><span>O(N)〜</span></div></article>
+          <article class="algorithm-card" data-level="beginner" data-search="ソート sort 並び替え"><div class="algo-card-top"><span class="level-tag beginner">入門</span><span class="algo-number">A—02</span></div><h3>ソート</h3><p>データを順番に並べ替え、後続の処理を簡単にする。</p><div class="algo-meta"><span>基本操作</span><span>O(N log N)</span></div></article>
+          <article class="algorithm-card" data-level="intermediate" data-search="累積和 prefix sum 区間 数列"><div class="algo-card-top"><span class="level-tag intermediate">初級〜中級</span><span class="algo-number">A—03</span></div><h3>累積和</h3><p>区間の合計を前計算によって高速に求める。</p><div class="algo-meta"><span>数列・区間</span><span>前処理 O(N)</span></div></article>
+          <article class="algorithm-card" data-level="intermediate" data-search="二分探索 binary search 境界"><div class="algo-card-top"><span class="level-tag intermediate">初級〜中級</span><span class="algo-number">A—04</span></div><h3>二分探索</h3><p>単調性を利用して、答えや境界を効率よく探す。</p><div class="algo-meta"><span>探索・最適化</span><span>O(log N)</span></div></article>
+          <article class="algorithm-card" data-level="intermediate" data-search="DFS 深さ優先探索 グラフ"><div class="algo-card-top"><span class="level-tag intermediate">初級〜中級</span><span class="algo-number">A—05</span></div><h3>DFS</h3><p>行けるところまで進み、探索を深く広げていく。</p><div class="algo-meta"><span>グラフ探索</span><span>O(V + E)</span></div></article>
+          <article class="algorithm-card" data-level="intermediate" data-search="BFS 幅優先探索 最短距離"><div class="algo-card-top"><span class="level-tag intermediate">初級〜中級</span><span class="algo-number">A—06</span></div><h3>BFS</h3><p>近い頂点から順に探索し、辺の重みが等しいグラフの最短距離を求める。</p><div class="algo-meta"><span>グラフ探索</span><span>O(V + E)</span></div></article>
+          <article class="algorithm-card" data-level="advanced" data-search="動的計画法 DP 最適化"><div class="algo-card-top"><span class="level-tag advanced">上級</span><span class="algo-number">A—07</span></div><h3>動的計画法（DP）</h3><p>部分問題の結果を再利用して、効率よく答えを構築する。</p><div class="algo-meta"><span>最適化・数え上げ</span><span>状態数 × 遷移</span></div></article>
+          <article class="algorithm-card" data-level="advanced" data-search="Union Find DSU 連結成分"><div class="algo-card-top"><span class="level-tag advanced">上級</span><span class="algo-number">A—08</span></div><h3>Union-Find</h3><p>要素のグループ管理と、連結性の判定を高速に行う。</p><div class="algo-meta"><span>データ構造</span><span>ほぼ O(1)</span></div></article>
+        </div>
+        <div class="empty-state" id="emptyState" hidden>一致するアルゴリズムがありません。</div>
+        <div class="library-footer">MORE ALGORITHMS WILL BE ADDED <span>↗</span></div>
+      </section>
+
+      <footer class="main-footer"><span>AlgoNavi <b>0.1.0</b></span><span>MADE FOR THINKING, BUILT FOR SOLVING.</span><span>© 2026 ALGONAVI</span></footer>
+    </main>
+  </div>
+  <script src="js/app.js"></script>
+</body>
+</html>
