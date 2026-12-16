@@ -32,6 +32,7 @@ let db = null;
 let currentUser = null;
 let saveTimer = null;
 let applyingRemote = false;
+let profileAvatarData = "";
 
 function setMessage(text, error = false) {
   message.textContent = text;
@@ -66,9 +67,18 @@ function openAccount() {
 function showAccount(user) {
   const signedIn = Boolean(user);
   accountName.textContent = signedIn ? (user.displayName || user.email?.split("@")[0] || "ユーザー") : "ログイン / 登録";
-  accountAvatar.textContent = signedIn
-    ? (user.displayName || user.email || "U").trim().slice(0, 1).toUpperCase()
-    : "↗";
+  if (signedIn && profileAvatarData) {
+    accountAvatar.innerHTML = "";
+    const avatarImage = document.createElement("img");
+    avatarImage.src = profileAvatarData;
+    avatarImage.alt = "プロフィール画像";
+    accountAvatar.append(avatarImage);
+  } else {
+    accountAvatar.textContent = signedIn
+      ? (user.displayName || user.email || "U").trim().slice(0, 1).toUpperCase()
+      : "↗";
+  }
+  renderProfileAvatarPreview();
   accountButton.classList.toggle("signed-in", signedIn);
   accountButton.setAttribute("aria-label", signedIn ? "アカウントメニュー" : "ログイン / 登録");
   logoutButton.hidden = !signedIn;
@@ -138,10 +148,80 @@ window.addEventListener("algonavi:local-change", syncLocalToCloud);
 const profileDialog = $("#profileSettingsDialog");
 const profileForm = $("#profileSettingsForm");
 const profileMessage = $("#profileSettingsMessage");
+const avatarInput = $("#profileAvatarInput");
+const avatarPreview = $("#profileAvatarPreview");
+function renderProfileAvatarPreview() {
+  if (!avatarPreview) return;
+  avatarPreview.innerHTML = "";
+  if (profileAvatarData) {
+    const img = document.createElement("img");
+    img.src = profileAvatarData;
+    img.alt = "選択中のプロフィール画像";
+    avatarPreview.append(img);
+  } else {
+    const fallback = document.createElement("span");
+    fallback.textContent = (currentUser?.displayName || currentUser?.email || "U").trim().slice(0, 1).toUpperCase();
+    avatarPreview.append(fallback);
+  }
+}
+avatarInput.addEventListener("change", () => {
+  const file = avatarInput.files?.[0];
+  if (!file) return;
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    profileMessage.textContent = "JPEG・PNG・WebP画像を選択してください。";
+    profileMessage.classList.add("error");
+    avatarInput.value = "";
+    return;
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    profileMessage.textContent = "画像は5MB以下にしてください。";
+    profileMessage.classList.add("error");
+    avatarInput.value = "";
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const source = new Image();
+    source.onload = () => {
+      const canvas = document.createElement("canvas");
+      const edge = 160;
+      const scale = Math.min(1, edge / Math.max(source.width, source.height));
+      canvas.width = Math.max(1, Math.round(source.width * scale));
+      canvas.height = Math.max(1, Math.round(source.height * scale));
+      const context = canvas.getContext("2d");
+      context.drawImage(source, 0, 0, canvas.width, canvas.height);
+      const compressed = canvas.toDataURL("image/jpeg", 0.72);
+      if (compressed.length > 150000) {
+        profileMessage.textContent = "画像を圧縮できませんでした。別の画像を選んでください。";
+        profileMessage.classList.add("error");
+        return;
+      }
+      profileAvatarData = compressed;
+      renderProfileAvatarPreview();
+      profileMessage.textContent = "画像を選択しました。変更を保存してください。";
+      profileMessage.classList.remove("error");
+    };
+    source.onerror = () => {
+      profileMessage.textContent = "画像を読み込めませんでした。";
+      profileMessage.classList.add("error");
+    };
+    source.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+});
+$("#profileAvatarRemove").addEventListener("click", () => {
+  profileAvatarData = "";
+  avatarInput.value = "";
+  renderProfileAvatarPreview();
+  profileMessage.textContent = "画像を削除する準備ができました。変更を保存してください。";
+  profileMessage.classList.remove("error");
+});
 function openProfileSettings() {
   if (!currentUser) return openAccount();
   $("#profileDisplayName").value = currentUser.displayName || "";
   $("#profileEmail").value = currentUser.email || "";
+  avatarInput.value = "";
+  renderProfileAvatarPreview();
   $("#profileTheme").value = localStorage.getItem("algonavi-theme") || "light";
   profileMessage.textContent = "";
   profileMessage.classList.remove("error");
@@ -164,6 +244,7 @@ profileForm.addEventListener("submit", async event => {
   profileMessage.classList.remove("error");
   try {
     await updateProfile(currentUser, { displayName });
+    await setDoc(doc(db, "users", currentUser.uid, "private", "profile"), { avatarData: profileAvatarData, displayName, updatedAt: serverTimestamp() }, { merge: true });
     await currentUser.reload();
     currentUser = auth.currentUser;
     localStorage.setItem("algonavi-theme", theme);
@@ -287,12 +368,18 @@ if (!configured) {
         setSyncStatus("同期中…");
         try {
           await loadCloudData(user);
+          const profileSnapshot = await getDoc(doc(db, "users", user.uid, "private", "profile"));
+          profileAvatarData = profileSnapshot.exists() && typeof profileSnapshot.data().avatarData === "string" ? profileSnapshot.data().avatarData : "";
+          showAccount(user);
+          renderProfileAvatarPreview();
         } catch (error) {
           console.error("AlgoNavi cloud load failed:", error);
           setSyncStatus("同期エラー", true);
           window.dispatchEvent(new CustomEvent("algonavi:sync-status", { detail: "同期エラー" }));
         }
       } else {
+        profileAvatarData = "";
+        showAccount(null);
         setSyncStatus("端末内保存");
       }
     });
