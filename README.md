@@ -2,44 +2,23 @@
 
 AtCoder・競技プログラミングの学習、実績管理、コード開発を支援するWebアプリです。
 
-## Current features
-- アルゴリズム診断・コード実行UI・アルゴリズム図鑑（機能は段階的に実装）
-- Firebase Authentication（メール/パスワード）
-- Cloud Firestoreによるユーザープロフィール同期
-- AtCoderの公開レーティング履歴取得
-- AtCoder Problems APIによる直近提出データの取得（非公式API）
-- LocalStorageによるコード・設定・AtCoderユーザー名の保存
+## 実装状況
+- Firebase Authentication（メール/パスワード登録・ログイン・パスワード再設定）
+- Cloud Firestoreによるユーザー別データ同期
+- AtCoderのレーティング履歴・コンテスト結果の表示
+- AtCoder Problems APIによる直近提出データの集計（非公式API）
+- コード・標準入力・テーマ・AtCoderユーザー名の同期
 
-## Firebase setup (Spark plan)
-1. Firebase Consoleで新しいプロジェクトを作成し、Webアプリを追加します。
-2. Authentication > Sign-in methodで「メール/パスワード」を有効にします。
-3. Firestore Databaseを作成します（Standard edition / production mode）。
-4. js/firebase.js の firebaseConfig を自分のプロジェクトのWebアプリ設定に置き換えます。
-5. Firestore Rulesに以下を設定します。
+## Firebase設定
+設定手順は FIREBASE_SETUP.md を参照してください。Firebase Webアプリの設定は js/firebase-config.js に入力します。Firestore Rulesは firestore.rules を使用します。
 
-```text
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /users/{userId} {
-      allow read, create, update, delete: if request.auth != null && request.auth.uid == userId;
-    }
-  }
-}
-```
+Sparkプランで利用できる機能だけを使います。Cloud Firestoreには無料枠がありますが、上限超過時はSparkプランでは月末まで利用停止となる場合があります。Blazeへのアップグレードや請求先登録は不要な設計にします。
 
-6. Authentication > Settings > Authorized domainsにGitHub Pagesのドメイン（yuyake1212.github.io）が含まれていることを確認します。
+## AtCoderデータ
+- レーティング履歴：AtCoder公開履歴JSON
+- 提出データ：AtCoder Problems API v3（非公式）
+- 提出データは直近90日・最大500件を対象にしています。全期間の精進数を保証するものではありません。
+- APIの仕様変更・アクセス制限・ブラウザからの通信制限により取得できない場合があります。頻繁な更新は避けてください。
 
-Firebaseのメール/パスワード認証はSparkで利用できます。Firestoreには無料枠がありますが、上限を超えるとSparkではそのサービスが月末まで停止する場合があります。Blazeへの変更や請求先登録は行わないでください。
-
-## AtCoder data
-- Rating history: https://atcoder.jp/users/{username}/history/json
-- Recent submissions: AtCoder Problems API v3
-- AtCoder Problems APIは非公式で、仕様変更やアクセス制限の可能性があります。短時間に何度も更新しないでください。
-- 現在の提出集計は直近90日・最大500件の範囲です。全期間の精進数を保証するものではありません。
-
-## Deploy
-GitHub Pages: Settings > Pages > Deploy from a branch > main / /(root).
-
-## Important
-Firebase Web config isクライアント側設定で、サーバー秘密鍵ではありません。データ保護はFirestore Rulesで行います。サービスアカウントの秘密鍵をリポジトリに置かないでください。
+## 公開
+GitHub Pagesを main ブランチ / (root) から公開します。
