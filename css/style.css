@@ -30,3 +30,5 @@ body.dark{--bg:#111827;--surface:#1b2536;--surface-2:#222e42;--text:#edf1fa;--mu
 .account-dialog-foot button{border:0;background:transparent;color:var(--blue);font-size:10px;font-weight:700;padding:5px 0}
 .account-privacy{font-size:9px;color:var(--muted);border-top:1px solid var(--line);padding-top:13px;margin:14px 0 0}
 @media(max-width:760px){.account-menu{right:15px;top:54px}.account-button{gap:0}.account-button #accountName{display:none}.account-dialog{padding:21px}}
+
+#accountForm [hidden]{display:none!important}
