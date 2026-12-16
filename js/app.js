@@ -1,100 +1,41 @@
+import { auth, db, firebaseReady } from "./firebase.js";
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, updateProfile } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 (() => {
-  const $ = (selector, root = document) => root.querySelector(selector);
-  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-  const pageNames = { diagnosis: "アルゴリズム診断", editor: "コード実行", library: "アルゴリズム学習" };
-
-  function showPage(name) {
-    if (!pageNames[name]) return;
-    $$(".page").forEach(page => page.classList.toggle("active", page.id === `page-${name}`));
-    $$(".nav-item").forEach(item => item.classList.toggle("active", item.dataset.page === name));
-    $("#currentCrumb").textContent = pageNames[name];
-    $("#sidebar").classList.remove("open");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    history.replaceState(null, "", `#${name}`);
-  }
-
-  $$("[data-page]").forEach(button => button.addEventListener("click", () => showPage(button.dataset.page)));
-  $$("[data-goto]").forEach(button => button.addEventListener("click", () => {
-    document.getElementById(button.dataset.goto)?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }));
-  $("#mobileMenu").addEventListener("click", () => $("#sidebar").classList.toggle("open"));
-
-  const savedTheme = localStorage.getItem("algonavi-theme");
-  if (savedTheme === "dark") document.body.classList.add("dark");
-  $("#themeToggle").addEventListener("click", () => {
-    document.body.classList.toggle("dark");
-    localStorage.setItem("algonavi-theme", document.body.classList.contains("dark") ? "dark" : "light");
-    window.dispatchEvent(new Event("algonavi:local-change"));
-  });
-
-  const codeInput = $("#codeInput");
-  const stdinInput = $("#stdinInput");
-  const savedCode = localStorage.getItem("algonavi-code");
-  const savedStdin = localStorage.getItem("algonavi-stdin");
-  if (savedCode) codeInput.value = savedCode;
-  if (savedStdin !== null) stdinInput.value = savedStdin;
-  codeInput.addEventListener("input", () => { localStorage.setItem("algonavi-code", codeInput.value); window.dispatchEvent(new Event("algonavi:local-change")); });
-  stdinInput.addEventListener("input", () => { localStorage.setItem("algonavi-stdin", stdinInput.value); window.dispatchEvent(new Event("algonavi:local-change")); });
-
-  const languageSelect = $("#languageSelect");
-  const savedLanguage = localStorage.getItem("algonavi-language");
-  if (savedLanguage === "python" || savedLanguage === "cpp") languageSelect.value = savedLanguage;
-  const codeTemplates = {
-    python: "n = int(input())\\na = list(map(int, input().split()))\\n\\nprint(sum(a))",
-    cpp: "#include <bits/stdc++.h>\\nusing namespace std;\\n\\nint main() {\\n    int n;\\n    cin >> n;\\n    long long sum = 0;\\n    for (int i = 0; i < n; i++) {\\n        long long x;\\n        cin >> x;\\n        sum += x;\\n    }\\n    cout << sum << endl;\\n    return 0;\\n}"
-  };
-  languageSelect.addEventListener("change", () => {
-    const lang = languageSelect.value;
-    localStorage.setItem("algonavi-language", lang);
-    window.dispatchEvent(new Event("algonavi:local-change"));
-    $("#languageHint").textContent = lang === "python" ? "Python 3 · 入力を受け取って合計を出力" : "C++ · 標準入力と long long の例";
-    codeInput.value = codeTemplates[lang];
-    localStorage.setItem("algonavi-code", codeInput.value);
-  });
-
-  const cards = $$(".algorithm-card");
-  let activeFilter = "all";
-  function filterAlgorithms() {
-    const query = $("#algorithmSearch").value.trim().toLowerCase();
-    let visible = 0;
-    cards.forEach(card => {
-      const matchesLevel = activeFilter === "all" || card.dataset.level === activeFilter;
-      const matchesText = !query || (card.dataset.search + " " + card.textContent).toLowerCase().includes(query);
-      const show = matchesLevel && matchesText;
-      card.hidden = !show;
-      if (show) visible++;
-    });
-    $("#emptyState").hidden = visible !== 0;
-  }
-  $("#algorithmSearch").addEventListener("input", filterAlgorithms);
-  $$("#filterChips button").forEach(button => button.addEventListener("click", () => {
-    activeFilter = button.dataset.filter;
-    $$("#filterChips button").forEach(chip => chip.classList.toggle("active", chip === button));
-    filterAlgorithms();
-  }));
-
-  function showPlannedFeature(message) {
-    const notice = document.createElement("div");
-    notice.className = "toast";
-    notice.textContent = message;
-    document.body.appendChild(notice);
-    setTimeout(() => notice.remove(), 2600);
-  }
-  $("#questionMode").addEventListener("click", () => showPlannedFeature("質問式の診断機能はSTEP 2で実装します。"));
-  $("#textMode").addEventListener("click", () => showPlannedFeature("問題文分析機能はSTEP 2で実装します。"));
-
-  window.addEventListener("algonavi:sync-status", event => {
-    const pill = document.querySelector(".status-pill");
-    if (pill) pill.innerHTML = `<i></i> ${event.detail}`;
-  });
-  window.addEventListener("algonavi:cloud-loaded", () => {
-    document.body.classList.toggle("dark", localStorage.getItem("algonavi-theme") === "dark");
-    if (localStorage.getItem("algonavi-code") !== null) codeInput.value = localStorage.getItem("algonavi-code");
-    if (localStorage.getItem("algonavi-stdin") !== null) stdinInput.value = localStorage.getItem("algonavi-stdin");
-    const lang = localStorage.getItem("algonavi-language");
-    if (lang === "python" || lang === "cpp") { languageSelect.value = lang; $("#languageHint").textContent = lang === "python" ? "Python 3 · 入力を受け取って合計を出力" : "C++ · 標準入力と long long の例"; }
-  });
-
-  const initialPage = location.hash.replace("#", "");
-  if (pageNames[initialPage]) showPage(initialPage);
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const pageNames={diagnosis:"アルゴリズム診断",editor:"コード実行",library:"アルゴリズム学習",profile:"AtCoder実績"};
+let currentUser=null,profileData={};
+function toast(m){const n=document.createElement("div");n.className="toast";n.textContent=m;document.body.append(n);setTimeout(()=>n.remove(),3200);}
+function showPage(name){if(!pageNames[name])return;$$(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));$$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===name));$("#currentCrumb").textContent=pageNames[name];$("#sidebar").classList.remove("open");window.scrollTo({top:0,behavior:"smooth"});history.replaceState(null,"","#"+name);}
+$$("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+$$("[data-goto]").forEach(b=>b.addEventListener("click",()=>document.getElementById(b.dataset.goto)?.scrollIntoView({behavior:"smooth"})));
+$("#mobileMenu").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));
+if(localStorage.getItem("algonavi-theme")==="dark")document.body.classList.add("dark");
+$("#themeToggle").addEventListener("click",()=>{document.body.classList.toggle("dark");localStorage.setItem("algonavi-theme",document.body.classList.contains("dark")?"dark":"light");});
+const code=$("#codeInput"),stdin=$("#stdinInput");if(localStorage.getItem("algonavi-code"))code.value=localStorage.getItem("algonavi-code");if(localStorage.getItem("algonavi-stdin")!==null)stdin.value=localStorage.getItem("algonavi-stdin");
+code.addEventListener("input",()=>localStorage.setItem("algonavi-code",code.value));stdin.addEventListener("input",()=>localStorage.setItem("algonavi-stdin",stdin.value));
+const templates={python:"n = int(input())\na = list(map(int, input().split()))\n\nprint(sum(a))",cpp:"#include <bits/stdc++.h>\nusing namespace std;\nint main(){\n int n; cin>>n; long long s=0;\n for(int i=0;i<n;i++){long long x;cin>>x;s+=x;}\n cout<<s<<endl;\n}"};
+$("#languageSelect").addEventListener("change",()=>{const l=$("#languageSelect").value;$("#languageHint").textContent=l==="python"?"Python 3 · 標準入力の例":"C++ · 標準入力と long long の例";code.value=templates[l];localStorage.setItem("algonavi-code",code.value);});
+let activeFilter="all";const cards=$$(".algorithm-card");function filterAlgorithms(){const q=$("#algorithmSearch").value.trim().toLowerCase();let count=0;cards.forEach(c=>{const ok=(activeFilter==="all"||c.dataset.level===activeFilter)&&(!q||(c.dataset.search+" "+c.textContent).toLowerCase().includes(q));c.hidden=!ok;if(ok)count++;});$("#emptyState").hidden=count!==0;}
+$("#algorithmSearch").addEventListener("input",filterAlgorithms);$$("#filterChips button").forEach(b=>b.addEventListener("click",()=>{activeFilter=b.dataset.filter;$$("#filterChips button").forEach(x=>x.classList.toggle("active",x===b));filterAlgorithms();}));
+$("#questionMode").addEventListener("click",()=>toast("質問式の診断機能は次の開発ステップで実装します。"));$("#textMode").addEventListener("click",()=>toast("問題文分析機能は次の開発ステップで実装します。"));
+const overlay=$("#authOverlay");let authMode="login";
+function openAuth(){overlay.hidden=false;$("#authMessage").textContent="";}function closeAuth(){overlay.hidden=true;}
+$("#accountButton").addEventListener("click",()=>currentUser?signOut(auth):openAuth());$("#authClose").addEventListener("click",closeAuth);overlay.addEventListener("click",e=>{if(e.target===overlay)closeAuth();});
+$("#authSwitch").addEventListener("click",()=>{authMode=authMode==="login"?"register":"login";$("#authTitle").textContent=authMode==="login"?"アカウントにログイン":"新しいアカウントを作成";$("#authDescription").textContent=authMode==="login"?"学習データをクラウドに保存して、どの端末からでも続きから。":"メールアドレスとパスワードで登録します。";$("#authSubmit").textContent=authMode==="login"?"ログイン":"新規登録";$("#displayNameWrap").hidden=authMode==="login";$("#authPassword").autocomplete=authMode==="login"?"current-password":"new-password";$("#authSwitch").textContent=authMode==="login"?"アカウントを新規作成":"ログインに戻る";});
+function authError(e){const m={"auth/email-already-in-use":"このメールアドレスは既に登録されています。","auth/invalid-email":"メールアドレスを確認してください。","auth/weak-password":"パスワードは6文字以上にしてください。","auth/invalid-credential":"メールアドレスまたはパスワードが違います。","auth/too-many-requests":"試行回数が多いため、少し時間をおいてください。"};return m[e.code]||"認証に失敗しました。Firebase設定と入力内容を確認してください。";}
+$("#authReset").addEventListener("click",async()=>{const email=$("#authEmail").value.trim();if(!email){$("#authMessage").textContent="先にメールアドレスを入力してください。";return;}try{await sendPasswordResetEmail(auth,email);$("#authMessage").textContent="パスワード再設定メールを送信しました。";}catch(e){$("#authMessage").textContent=authError(e);}});
+$("#authForm").addEventListener("submit",async e=>{e.preventDefault();if(!firebaseReady){$("#authMessage").textContent="Firebaseの設定がまだです。js/firebase.jsに設定を入力してください。";return;}$("#authSubmit").disabled=true;try{const email=$("#authEmail").value.trim(),password=$("#authPassword").value;if(authMode==="register"){const c=await createUserWithEmailAndPassword(auth,email,password);const name=$("#displayName").value.trim()||"AlgoNaviユーザー";await updateProfile(c.user,{displayName:name});await setDoc(doc(db,"users",c.user.uid),{displayName:name,email,atcoderUsername:"",createdAt:serverTimestamp(),updatedAt:serverTimestamp()},{merge:true});}else await signInWithEmailAndPassword(auth,email,password);closeAuth();toast("ログインしました。");}catch(err){$("#authMessage").textContent=authError(err);}finally{$("#authSubmit").disabled=false;}});
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function setAccountUI(user){$("#accountButton").innerHTML=user?escapeHtml(user.displayName||user.email.split("@")[0])+" · ログアウト":"ログイン / 登録 <span>↗</span>";$("#sidebar .sidebar-note strong").textContent=user?"クラウド同期中":"ローカル環境";$("#sidebar .sidebar-note small").textContent=user?"アカウントに保存":"この端末に保存";}
+async function syncProfile(){if(!currentUser)return;try{const s=await getDoc(doc(db,"users",currentUser.uid));profileData=s.exists()?s.data():{};$("#atcoderUsername").value=profileData.atcoderUsername||localStorage.getItem("algonavi-atcoder")||"";if(profileData.atcoderUsername)loadAtcoder(profileData.atcoderUsername);}catch(e){toast("プロフィールを読み込めません。Firestoreルールを確認してください。");}}
+if(firebaseReady){onAuthStateChanged(auth,async u=>{currentUser=u;setAccountUI(u);if(u)await syncProfile();});}else setAccountUI(null);
+async function saveAtcoder(){const u=$("#atcoderUsername").value.trim();if(!u){toast("AtCoderユーザー名を入力してください。");return;}if(!/^[A-Za-z0-9_]{1,32}$/.test(u)){toast("ユーザー名の形式を確認してください。");return;}localStorage.setItem("algonavi-atcoder",u);if(currentUser)await setDoc(doc(db,"users",currentUser.uid),{atcoderUsername:u,updatedAt:serverTimestamp()},{merge:true});loadAtcoder(u,true);}
+$("#saveAtcoder").addEventListener("click",saveAtcoder);$("#refreshAtcoder").addEventListener("click",()=>{const u=$("#atcoderUsername").value.trim();if(u)loadAtcoder(u,true);});
+function renderChart(h){const el=$("#ratingChart");if(!h.length){el.innerHTML='<div class="chart-empty">レーティング履歴がありません。</div>';return;}const w=760,H=220,p=24,vals=h.map(x=>Number(x.NewRating??x.newRating??0)).filter(Number.isFinite);const min=Math.min(0,...vals),max=Math.max(400,...vals),x=i=>p+i*(w-2*p)/Math.max(1,vals.length-1),y=v=>H-p-(v-min)/(max-min||1)*(H-2*p),pts=h.map((v,i)=>x(i)+","+y(Number(v.NewRating??v.newRating??0))).join(" ");el.innerHTML='<svg viewBox="0 0 '+w+' '+H+'" role="img" aria-label="レーティング推移"><polyline points="'+pts+'" fill="none" stroke="#b6ef43" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+h.map((v,i)=>'<circle cx="'+x(i)+'" cy="'+y(Number(v.NewRating??v.newRating??0))+'" r="3" fill="#b6ef43"/>').join("")+'</svg><div class="chart-axis"><span>'+escapeHtml(h[0].EndTime||"")+'</span><span>'+escapeHtml(h[h.length-1].EndTime||"")+'</span></div>';}
+async function loadAtcoder(username,force=false){const key="algonavi-atcoder-data-"+username,c=localStorage.getItem(key);if(c&&!force){try{const d=JSON.parse(c);if(Date.now()-d.savedAt<900000){renderAtcoder(d);return;}}catch{}}
+$("#submissionNote").textContent="取得中…";$("#ratingChart").innerHTML='<div class="chart-empty">AtCoderからデータを取得しています…</div>';
+try{const r=await fetch("https://atcoder.jp/users/"+encodeURIComponent(username)+"/history/json");if(!r.ok)throw new Error("ユーザーが見つからないか、履歴を取得できません。");const history=await r.json();if(!Array.isArray(history))throw new Error("履歴データの形式が違います。");let submissions=[];try{await new Promise(ok=>setTimeout(ok,1100));const from=Math.floor(Date.now()/1000-90*86400),sr=await fetch("https://kenkoooo.com/atcoder/atcoder-api/v3/user/submissions?user="+encodeURIComponent(username)+"&from_second="+from);if(sr.ok)submissions=await sr.json();}catch(e){console.warn(e);}const ac=submissions.filter(s=>s.result==="AC"),unique=new Set(ac.map(s=>s.problem_id));const d={history,submissions:submissions.length,acCount:unique.size,savedAt:Date.now()};localStorage.setItem(key,JSON.stringify(d));renderAtcoder(d);}catch(e){$("#submissionNote").textContent="取得できませんでした";$("#ratingChart").innerHTML='<div class="chart-empty">'+escapeHtml(e.message||"データ取得に失敗しました。")+'<br>時間をおいて再試行してください。</div>';toast("AtCoderデータの取得に失敗しました。");}}
+function renderAtcoder(d){const h=d.history||[],last=h[h.length-1]||{},ratings=h.map(x=>Number(x.NewRating??x.newRating??0)).filter(Number.isFinite);$("#currentRating").textContent=last.NewRating??last.newRating??"—";$("#highestRating").textContent=ratings.length?Math.max(...ratings):"—";$("#contestCount").textContent=h.length;$("#acCount").textContent=d.acCount??"—";$("#recentAc").textContent=d.acCount??"—";$("#ratingRank").textContent=last.Place?"最終順位 "+last.Place:"AtCoderレーティング履歴";$("#submissionNote").textContent=(d.submissions??0)+"件の提出を確認";$("#difficultyStats").textContent="今後拡張";$("#lastSynced").textContent=new Date(d.savedAt).toLocaleString("ja-JP");renderChart(h);$("#contestList").innerHTML=h.slice(-8).reverse().map(x=>'<div class="contest-row"><div><b>'+escapeHtml(x.ContestName||x.ContestScreenName||"Contest")+'</b><small>'+escapeHtml(x.EndTime||"")+'</small></div><strong>'+escapeHtml(x.NewRating??x.newRating??"—")+'</strong></div>').join("")||'<div class="chart-empty">コンテスト履歴がありません。</div>';}
+const initial=location.hash.slice(1);if(pageNames[initial])showPage(initial);const saved=localStorage.getItem("algonavi-atcoder");if(saved)$("#atcoderUsername").value=saved;
 })();
