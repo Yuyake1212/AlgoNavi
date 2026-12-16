@@ -63,7 +63,7 @@ function analyzeProblemText(text){
  return a;
 }
 function rankAlgorithms(a){
- const n=a.n==="100"?100:a.n==="2000"?2000:a.n==="100000"?100000:a.n==="1000000000"?1e9:Infinity;
+ const n=a.n==="100"?100:a.n==="2000"?2000:a.n==="100000"?200000:a.n==="1000000000"?1e9:Infinity;
  const scores={brute:0,sort:0,prefix:0,binary:0,dfs:0,bfs:0,dp:0,dsu:0,heap:0};
  const why={brute:[],sort:[],prefix:[],binary:[],dfs:[],bfs:[],dp:[],dsu:[],heap:[]};
  const add=(k,s,r)=>{scores[k]+=s;if(r)why[k].push(r);};
@@ -85,8 +85,17 @@ function rankAlgorithms(a){
  return Object.keys(scores).map(k=>({key:k,name:names[k][0],complexity:names[k][1],score:scores[k],reasons:why[k]})).filter(x=>x.score>0).sort((x,y)=>y.score-x.score).slice(0,5);
 }
 function renderDiagnosis(a,intro){
- const results=rankAlgorithms(a),nlabel=({100:"N ≤ 100",2000:"N ≤ 2,000",100000:"N ≤ 2×10⁵",1000000000:"大きい / 未確定"})[a.n]||"未確定";
- const result=$("#diagnosisResults");result.innerHTML='<div class="diagnosis-result-head"><div><div class="eyebrow">ANALYSIS RESULT</div><h3>考えられる解法候補</h3><p>'+intro+'</p></div><button type="button" class="text-button" id="diagnosisAgain">条件を修正 ↻</button></div><div class="diagnosis-summary"><span><small>INPUT SIZE</small><b>'+nlabel+'</b></span><span><small>DATA</small><b>'+({sequence:"数列",grid:"グリッド",graph:"グラフ",string:"文字列",set:"集合",unknown:"未確定"}[a.data]||"未確定")+'</b></span><span><small>GOAL</small><b>'+({count:"数え上げ",range:"区間処理",search:"探索",shortest:"最短距離",optimize:"最適化",connect:"連結性",unknown:"未確定"}[a.goal]||"未確定")+'</b></span></div>'+results.map((r,i)=>'<article class="diagnosis-result-card"><div class="diagnosis-result-rank">0'+(i+1)+'</div><div class="diagnosis-result-main"><div class="diagnosis-result-title"><h4>'+r.name+'</h4><span>'+r.complexity+'</span></div><ul>'+r.reasons.slice(0,3).map(reason=>'<li>'+reason+'</li>').join("")+'</ul></div><span class="diagnosis-score">候補 '+r.score+'</span></article>').join("")+(results.length?"":'<div class="diagnosis-no-result">まだ条件が足りません。質問に回答するか、問題文に制約・求める内容を追加してください。</div>')+'<div class="diagnosis-caveat">これは入力条件から候補を絞るルールベース診断です。問題の詳細な構造や隠れた制約までは完全に判断できません。候補の中から、正当性と計算量を問題に照らして確認してください。</div>';
+ const results=rankAlgorithms(a) ,nlabel=({100:"N ≤ 100",2000:"N ≤ 2,000",100000:"N ≤ 2×10⁵",1000000000:"大きい / 未確定"})[a.n]||"未確定";
+ const rawN=({100:100,2000:2000,100000:200000,1000000000:1000000000})[a.n];
+ const fmtOps=v=>{if(!Number.isFinite(v))return "非常に大きい";if(v>=1e12)return (v/1e12).toFixed(1)+"兆";if(v>=1e8)return (v/1e8).toFixed(1)+"億";return Math.round(v).toLocaleString("ja-JP");};
+ const complexityRows=rawN?[
+  ["O(N)",rawN,rawN<=1e7?"◎":rawN<=1e8?"○":"△"],
+  ["O(N log N)",rawN*Math.log2(rawN),rawN*Math.log2(rawN)<=1e7?"◎":rawN*Math.log2(rawN)<=1e8?"○":"△"],
+  ["O(N²)",rawN*rawN,rawN*rawN<=1e7?"○":rawN*rawN<=1e8?"△":"×"],
+  ["O(2ᴺ)",rawN<=50?Math.pow(2,rawN):Infinity,rawN<=20?"△":"×"]
+ ].map(([label,ops,judge])=>'<div class="complexity-row"><b>'+label+'</b><span>約 '+fmtOps(ops)+' 回</span><strong class="complexity-'+(judge==="◎"?"good":judge==="○"?"maybe":judge==="△"?"caution":"bad")+'">'+judge+'</strong></div>').join(""):'<div class="complexity-unknown">N の規模が未確定のため、具体的な回数は計算できません。問題文の制約を確認してください。</div>';
+ const complexityPanel='<section class="complexity-panel"><div class="complexity-heading"><div><span class="mini-label">COMPLEXITY ESTIMATOR</span><h4>計算量の目安</h4></div><span>'+nlabel+'</span></div><div class="complexity-rows">'+complexityRows+'</div><p>回数は代表値 N を使った概算です。◎ 比較的余裕あり / ○ 候補 / △ 要検討 / × 厳しい可能性。Python・C++、制限時間、実装内容によって変わるため、最終判断には問題の制約全体を確認してください。</p></section>';
+ const result=$("#diagnosisResults");result.innerHTML='<div class="diagnosis-result-head"><div><div class="eyebrow">ANALYSIS RESULT</div><h3>考えられる解法候補</h3><p>'+intro+'</p></div><button type="button" class="text-button" id="diagnosisAgain">条件を修正 ↻</button></div><div class="diagnosis-summary"><span><small>INPUT SIZE</small><b>'+nlabel+'</b></span><span><small>DATA</small><b>'+({sequence:"数列",grid:"グリッド",graph:"グラフ",string:"文字列",set:"集合",unknown:"未確定"}[a.data]||"未確定")+'</b></span><span><small>GOAL</small><b>'+({count:"数え上げ",range:"区間処理",search:"探索",shortest:"最短距離",optimize:"最適化",connect:"連結性",unknown:"未確定"}[a.goal]||"未確定")+'</b></span></div>'+complexityPanel+results.map((r,i)=>'<article class="diagnosis-result-card"><div class="diagnosis-result-rank">0'+(i+1)+'</div><div class="diagnosis-result-main"><div class="diagnosis-result-title"><h4>'+r.name+'</h4><span>'+r.complexity+'</span></div><ul>'+r.reasons.slice(0,3).map(reason=>'<li>'+reason+'</li>').join("")+'</ul></div><span class="diagnosis-score">候補 '+r.score+'</span></article>').join("")+(results.length?"":'<div class="diagnosis-no-result">まだ条件が足りません。質問に回答するか、問題文に制約・求める内容を追加してください。</div>')+'<div class="diagnosis-caveat">これは入力条件から候補を絞るルールベース診断です。問題の詳細な構造や隠れた制約までは完全に判断できません。候補の中から、正当性と計算量を問題に照らして確認してください。</div>';
  $("#diagnosisAgain").addEventListener("click",()=>{diagnosisRoot.querySelector("#diagnosisResults").innerHTML="";diagnosisRoot.scrollIntoView({behavior:"smooth",block:"start"});});
 }
 $("#questionMode").addEventListener("click",()=>{diagnosisState.mode="questions";diagnosisForm();});
