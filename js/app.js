@@ -3,7 +3,7 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const pageNames={diagnosis:"アルゴリズム診断",editor:"コード実行",library:"アルゴリズム学習",profile:"AtCoder実績"};
 function toast(m){const n=document.createElement("div");n.className="toast";n.textContent=m;document.body.append(n);setTimeout(()=>n.remove(),3200);}
 function changed(){window.dispatchEvent(new CustomEvent("algonavi:local-change"));}
-function showPage(name,updateUrl=true){if(!pageNames[name])return;$(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));$(".nav-item").forEach(b=>{const active=b.dataset.page===name;b.classList.toggle("active",active);b.setAttribute("aria-current",active?"page":"false");});$("#currentCrumb").textContent=pageNames[name];$("#sidebar").classList.remove("open");if(updateUrl&&location.hash!=="#"+name)history.pushState({page:name},"","#"+name);window.scrollTo({top:0,behavior:"smooth"});}
+function showPage(name,updateUrl=true){if(!pageNames[name])return;$$(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));$$(".nav-item").forEach(b=>{const active=b.dataset.page===name;b.classList.toggle("active",active);b.setAttribute("aria-current",active?"page":"false");});$("#currentCrumb").textContent=pageNames[name];$("#sidebar").classList.remove("open");if(updateUrl&&location.hash!=="#"+name)history.pushState({page:name},"","#"+name);window.scrollTo({top:0,behavior:"smooth"});}
 $$("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 $$("[data-goto]").forEach(b=>b.addEventListener("click",()=>document.getElementById(b.dataset.goto)?.scrollIntoView({behavior:"smooth"})));
 $("#mobileMenu")?.addEventListener("click",()=>$("#sidebar").classList.toggle("open"));
