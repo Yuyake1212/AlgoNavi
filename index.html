@@ -83,11 +83,15 @@
       <section class="page" id="page-editor">
         <div class="page-intro"><div class="eyebrow">02 / CODE PLAYGROUND</div><h1>書いて、試して、<em>確かめる。</em></h1><p>Python 3のコードをブラウザ内で実行。標準入力・出力にも対応しています。</p></div>
         <div class="editor-toolbar"><div class="editor-tabs"><span class="editor-tab active">main</span><span class="editor-tab-ext">.py / .cpp</span></div><div class="editor-controls"><label for="languageSelect">LANGUAGE</label><select id="languageSelect"><option value="python">Python 3</option><option value="cpp" disabled>C++（次の段階）</option></select><button class="button button-primary button-small" id="runCode" type="button">▶ 実行</button></div></div>
-        <div class="editor-layout"><div class="code-panel"><div class="panel-top"><span><i class="panel-dot"></i> EDITOR</span><span>LOCAL DRAFT</span></div><textarea id="codeInput" spellcheck="false" aria-label="コードエディタ" placeholder="# ここにコードを書けます">n = int(input())
+        <div class="editor-layout"><div class="code-panel"><div class="panel-top"><span><i class="panel-dot"></i> PYTHON EDITOR</span><span id="editorLineInfo">1 行</span></div><div class="editor-helperbar"><span>コードを書く場所</span><div><button type="button" id="editorCopy" class="editor-tool-button">コピー</button><button type="button" id="editorReset" class="editor-tool-button">例に戻す</button></div></div><div class="code-editor-shell"><div class="code-line-gutter" id="codeLineNumbers" aria-hidden="true">1</div><textarea id="codeInput" spellcheck="false" aria-label="コードエディタ" placeholder="# ここにコードを書けます"># 1. 入力を受け取る
+n = int(input())
 a = list(map(int, input().split()))
 
-print(sum(a))</textarea><div class="python-suggestions" id="pythonSuggestions" hidden role="listbox" aria-label="Pythonの入力候補"></div><div class="editor-foot"><span>● 自動保存</span><span id="languageHint">Python 3 · 入力を受け取って合計を出力</span></div></div><div class="io-column"><div class="io-panel"><div class="panel-top"><span>STANDARD INPUT</span><span>stdin</span></div><textarea id="stdinInput" spellcheck="false" placeholder="5&#10;1 2 3 4 5">5
-1 2 3 4 5</textarea></div><div class="io-panel output-panel"><div class="panel-top"><span>OUTPUT</span><span class="output-status">待機中</span></div><div class="output-placeholder" id="outputPlaceholder">実行結果はここに表示されます。</div><pre class="code-output" id="codeOutput" hidden></pre></div></div></div>
+# 2. 合計を計算して出力する
+print(sum(a))</textarea></div><div class="python-suggestions" id="pythonSuggestions" hidden role="listbox" aria-label="Pythonの入力候補"></div><div class="editor-foot"><span>● 自動保存</span><span id="languageHint">Python 3 · Tabで字下げ / () は自動補完</span></div></div><div class="io-column"><div class="io-panel"><div class="panel-top"><span>① INPUT（入力データ）</span><span>stdin</span></div><div class="io-helper">プログラムの <code>input()</code> で読み取る内容を入力します。</div><textarea id="stdinInput" spellcheck="false" placeholder="例：
+5
+1 2 3 4 5">5
+1 2 3 4 5</textarea><div class="io-actions"><button type="button" id="inputExample" class="editor-tool-button">サンプル入力をセット</button><button type="button" id="inputClear" class="editor-tool-button">クリア</button></div></div><div class="io-panel output-panel"><div class="panel-top"><span>② OUTPUT（実行結果）</span><span class="output-status">待機中</span></div><div class="output-placeholder" id="outputPlaceholder">「実行」を押すと、ここに結果が表示されます。</div><pre class="code-output" id="codeOutput" hidden></pre></div></div></div>
         <div class="notice-panel"><span class="notice-symbol">ⓘ</span><div><strong>Pythonは端末のブラウザ内で実行します。</strong><p>初回のみ実行エンジンの読み込みが必要です。コードと標準入力は外部の実行サーバーへ送信しません。1回の実行は10秒で停止します。C++は次の段階で対応予定です。</p></div></div>
       </section>
 
@@ -143,11 +147,19 @@ print(sum(a))</textarea><div class="python-suggestions" id="pythonSuggestions" h
   }, true);
 })();
 </script>
-<script src="js/app.js?v=library-20261216-4"></script><script>
+<script src="js/app.js?v=editor-readable-20261216-1"></script><script>
 (() => {
   const button=document.getElementById("runCode"), code=document.getElementById("codeInput");
   const stdin=document.getElementById("stdinInput"), output=document.getElementById("codeOutput");
   const placeholder=document.getElementById("outputPlaceholder");
+  const gutter=document.getElementById("codeLineNumbers"),lineInfo=document.getElementById("editorLineInfo");
+  const updateLineNumbers=()=>{if(!gutter||!code)return;const count=code.value.split("\\n").length;gutter.textContent=Array.from({length:count},(_,i)=>i+1).join("\\n");if(lineInfo)lineInfo.textContent=count+" 行";gutter.scrollTop=code.scrollTop;};
+  code.addEventListener("input",updateLineNumbers);code.addEventListener("scroll",()=>{if(gutter)gutter.scrollTop=code.scrollTop;});
+  updateLineNumbers();
+  document.getElementById("editorCopy")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(code.value);state("コードをコピーしました","success");}catch(e){state("コピーできません。コードを選択してコピーしてください","error");}});
+  document.getElementById("editorReset")?.addEventListener("click",()=>{code.value="# 1. 入力を受け取る\\nn = int(input())\\na = list(map(int, input().split()))\\n\\n# 2. 合計を計算して出力する\\nprint(sum(a))";code.dispatchEvent(new Event("input",{bubbles:true}));updateLineNumbers();state("サンプルコードに戻しました","success");});
+  document.getElementById("inputExample")?.addEventListener("click",()=>{stdin.value="5\\n1 2 3 4 5";stdin.dispatchEvent(new Event("input",{bubbles:true}));});
+  document.getElementById("inputClear")?.addEventListener("click",()=>{stdin.value="";stdin.dispatchEvent(new Event("input",{bubbles:true}));stdin.focus();});
   const status=document.querySelector(".output-panel .output-status");
   if(!button||!code||!stdin||!output||!placeholder||!status) return;
   let worker=null, ready=false, busy=false, initTimer=null, runTimer=null;
