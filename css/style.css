@@ -380,3 +380,12 @@ body.dark .local-ai-panel{background:#151a14}
 .output-status.is-error{color:#d45c48}
 #runCode:disabled{opacity:.55;cursor:wait}
 @media(max-width:760px){.editor-layout{grid-template-columns:1fr}.io-column{display:grid;grid-template-columns:1fr}.output-panel{min-height:170px}}
+
+
+/* Python editor completion popup */
+.code-panel{position:relative}
+.python-suggestions{position:absolute;z-index:20;left:18px;right:18px;bottom:48px;max-height:210px;overflow:auto;padding:5px;background:#171c17;border:1px solid #596452;border-radius:8px;box-shadow:0 12px 30px #0007}
+.python-suggestions[hidden]{display:none}
+.python-suggestion{display:flex;width:100%;align-items:center;justify-content:space-between;gap:16px;padding:7px 10px;border:0;border-radius:5px;background:transparent;color:#e8ebe3;text-align:left;font:12px "DM Mono",monospace}
+.python-suggestion small{color:#91a18b;font:9px "DM Mono",monospace}
+.python-suggestion:hover,.python-suggestion.active{background:#354332;color:#b8ed79}
