@@ -10,14 +10,22 @@ AtCoder・競技プログラミングの学習とコンテスト準備を支援�
 - Python / C++ コード実行環境 — planned
 - アルゴリズム図鑑 — foundation
 - コンテスト用テンプレート・チートシート — planned
-- ブラウザ内への設定・コード保存
+- Firebase Authenticationによるメールアドレス登録・ログイン
+- Cloud Firestoreによるユーザー別データ同期
+- ブラウザ内への設定・コード保存（未ログイン時）
 
 ## Tech stack
 
 - HTML / CSS / JavaScript
 - GitHub Pages
 - LocalStorage（初期版）
-- Firebaseは初期段階では使用しません
+- Firebase Authentication / Cloud Firestore（Spark無料プラン）
+
+## Firebase setup
+
+See [FIREBASE_SETUP.md](FIREBASE_SETUP.md) for project setup, authentication, Firestore rules, and GitHub Pages authorized domain.
+
+Before account features work, replace the placeholder values in `js/firebase-config.js` with your Firebase Web app config and publish the Firestore rules from `firestore.rules`.
 
 ## Development
 
