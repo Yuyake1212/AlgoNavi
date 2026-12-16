@@ -45,7 +45,7 @@ function analyzeProblemText(text){
  const a={n:"unknown",data:"unknown",goal:"unknown",queries:"unknown",sorted:"unknown",graph:"unknown"};const t=text.toLowerCase();
  const nums=[...text.matchAll(/(?:n|長さ|要素数|頂点数|クエリ数|q)\s*[≤<=：:]?\s*(?:10\^?(\d+)|([0-9,]+)\s*[×x＊*]\s*10\^?(\d+)|([0-9,]+))/gi)];
  let max=0;for(const m of nums){const v=m[2]?Number(m[2].replace(/,/g,""))*10**Number(m[3]):m[4]?Number(m[4].replace(/,/g,"")):m[1]?10**Number(m[1]):0;max=Math.max(max,v);}
- if(max>0)a.n=max<=100?"100":max<=2000?"2000":max<=1000000?"100000":"1000000000";
+ if(max>0)a.n=max<=100?"100":max<=2000?"2000":max<=200000?"100000":"1000000000";
  if(/頂点|辺|グラフ|連結|経路|木構造/.test(text))a.data="graph";
  else if(/マス目|格子|縦.*横|二次元/.test(text))a.data="grid";
  else if(/文字列|英小文字|文字.?列/.test(text))a.data="string";
