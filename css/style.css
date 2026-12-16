@@ -365,3 +365,18 @@ body.dark .local-ai-panel{background:#151a14}
 @media(max-width:600px){.diagnosis-work-head{align-items:flex-start}.local-ai-actions{align-items:stretch;flex-direction:column}.local-ai-actions .button{width:100%}.local-ai-followup-row{flex-direction:column}.local-ai-followup-row button{width:100%}}
 
 .local-ai-submit{display:grid;gap:8px;padding:13px 15px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}.local-ai-submit p{margin:0;font-size:10px;line-height:1.7;color:var(--muted)}.local-ai-submit button{justify-self:start;min-height:42px;padding:0 18px}.local-ai-submit button:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.25)}#prepareLocalAI:disabled{opacity:.7;cursor:wait}@media(max-width:600px){.local-ai-submit button{width:100%}}
+
+
+/* Browser-local Python runner */
+.editor-layout{align-items:stretch}
+.io-column{min-width:0}
+.output-panel{min-height:220px}
+.code-output{display:block;min-height:145px;max-height:440px;overflow:auto;margin:0;padding:15px 16px;background:var(--paper);color:var(--ink);font:11px/1.8 "DM Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.code-output[hidden]{display:none}
+.output-panel .output-placeholder{padding:18px 15px;line-height:1.8}
+.output-status{font-size:9px;color:var(--muted)}
+.output-status.is-running{color:#c18b27}
+.output-status.is-success{color:#27845d}
+.output-status.is-error{color:#d45c48}
+#runCode:disabled{opacity:.55;cursor:wait}
+@media(max-width:760px){.editor-layout{grid-template-columns:1fr}.io-column{display:grid;grid-template-columns:1fr}.output-panel{min-height:170px}}
