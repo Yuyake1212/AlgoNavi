@@ -1,9 +1,9 @@
 /* Pyodide worker: Python runs away from the UI thread. */
-importScripts("https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js");
+import { loadPyodide } from "https://cdn.jsdelivr.net/pyodide/v0.27.8/full/pyodide.mjs";
 
 let pyodidePromise = null;
 async function getRuntime(){
-  if(!pyodidePromise) pyodidePromise = loadPyodide({indexURL:"https://cdn.jsdelivr.net/pyodide/v0.27.7/full/"});
+  if(!pyodidePromise) pyodidePromise = loadPyodide({indexURL:"https://cdn.jsdelivr.net/pyodide/v0.27.8/full/"});
   return pyodidePromise;
 }
 self.onmessage = async (event) => {
