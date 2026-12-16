@@ -24,6 +24,7 @@
   $("#themeToggle").addEventListener("click", () => {
     document.body.classList.toggle("dark");
     localStorage.setItem("algonavi-theme", document.body.classList.contains("dark") ? "dark" : "light");
+    window.dispatchEvent(new Event("algonavi:local-change"));
   });
 
   const codeInput = $("#codeInput");
@@ -32,10 +33,12 @@
   const savedStdin = localStorage.getItem("algonavi-stdin");
   if (savedCode) codeInput.value = savedCode;
   if (savedStdin !== null) stdinInput.value = savedStdin;
-  codeInput.addEventListener("input", () => localStorage.setItem("algonavi-code", codeInput.value));
-  stdinInput.addEventListener("input", () => localStorage.setItem("algonavi-stdin", stdinInput.value));
+  codeInput.addEventListener("input", () => { localStorage.setItem("algonavi-code", codeInput.value); window.dispatchEvent(new Event("algonavi:local-change")); });
+  stdinInput.addEventListener("input", () => { localStorage.setItem("algonavi-stdin", stdinInput.value); window.dispatchEvent(new Event("algonavi:local-change")); });
 
   const languageSelect = $("#languageSelect");
+  const savedLanguage = localStorage.getItem("algonavi-language");
+  if (savedLanguage === "python" || savedLanguage === "cpp") languageSelect.value = savedLanguage;
   const codeTemplates = {
     python: "n = int(input())\na = list(map(int, input().split()))\n\nprint(sum(a))",
     cpp: "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    long long sum = 0;\n    for (int i = 0; i < n; i++) {\n        long long x;\n        cin >> x;\n        sum += x;\n    }\n    cout << sum << endl;\n    return 0;\n}"
@@ -78,6 +81,6 @@
   $("#questionMode").addEventListener("click", () => showPlannedFeature("質問式の診断機能はSTEP 2で実装します。"));
   $("#textMode").addEventListener("click", () => showPlannedFeature("問題文分析機能はSTEP 2で実装します。"));
 
-  const initialPage = location.hash.replace("#", "");
+  window.addEventListener("algonavi:sync-status", event => {\n    const pill = document.querySelector(".status-pill");\n    if (pill) pill.innerHTML = `<i></i> ${event.detail}`;\n  });\n  window.addEventListener("algonavi:cloud-loaded", () => {\n    document.body.classList.toggle("dark", localStorage.getItem("algonavi-theme") === "dark");\n    if (localStorage.getItem("algonavi-code") !== null) codeInput.value = localStorage.getItem("algonavi-code");\n    if (localStorage.getItem("algonavi-stdin") !== null) stdinInput.value = localStorage.getItem("algonavi-stdin");\n    const lang = localStorage.getItem("algonavi-language");\n    if (lang === "python" || lang === "cpp") { languageSelect.value = lang; $("#languageHint").textContent = lang === "python" ? "Python 3 · 入力を受け取って合計を出力" : "C++ · 標準入力と long long の例"; }\n  });\n\n  const initialPage = location.hash.replace("#", "");
   if (pageNames[initialPage]) showPage(initialPage);
 })();
