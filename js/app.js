@@ -65,7 +65,7 @@ const diagnosisState={mode:"questions",answers:{n:"unknown",data:"unknown",goal:
 const diagnosisOptions={
  n:[["100","N ≤ 100 程度"],["2000","N ≤ 2,000 程度"],["100000","N ≤ 2×10⁵ 程度"],["500000","N ≤ 5×10⁵ 程度"],["1000000","N ≤ 10⁶ 程度"],["1000000000","N が非常に大きい / 数値の範囲が大きい"],["unknown","まだ分からない"]],
  data:[["sequence","数列・配列"],["grid","マス目・二次元グリッド"],["graph","頂点と辺・経路"],["string","文字列"],["set","集合・重複の管理"],["unknown","まだ分からない"]],
- goal:[["count","個数・通り数を数える"],["range","区間の合計・条件を調べる"],["search","存在判定・位置を探す"],["shortest","最短手数・最短距離"],["optimize","最大値・最小値を求める"],["connect","つながり・グループを調べる"],["unknown","まだ分からない"]],
+ goal:[["count","個数・通り数を数える"],["range","区間の合計・条件を調べる"],["search","存在判定・位置を探す"],["shortest","最短距離・最短手数"],["minops","最小の操作回数"],["optimize","最大値・最小値を求める"],["connect","つながり・グループを調べる"],["unknown","まだ分からない"]],
  queries:[["one","クエリは1回 / 少ない"],["many","同じ種類のクエリを何度も処理する"],["unknown","まだ分からない"]],
  sorted:[["yes","ソート済み / 単調性がある"],["no","順不同"],["unknown","分からない"]],
  graph:[["unweighted","辺の重みがすべて同じ"],["weighted","辺にコスト・重みがある"],["unknown","グラフかどうか分からない"]]
@@ -88,7 +88,7 @@ function analyzeProblemText(text){
  const a={n:"unknown",data:"unknown",goal:"unknown",queries:"unknown",sorted:"unknown",graph:"unknown",pattern:"unknown"};
  const raw=String(text||"");
  const constraint=(raw.match(/制約[\s\S]*?(?=入力|出力|サンプル|$)/i)||[])[0]||raw;
- const normalized=constraint.replace(/\\times/g,"×").replace(/[,$＄]/g,"").replace(/\s+/g," ");
+ const normalized=constraint.replace(/\\times/g,"×").replace(/\\le/g,"≤").replace(/\\ge/g,"≥").replace(/[,$＄]/g,"").replace(/\s+/g," ");
  const candidates=[];const addNum=v=>{const n=Number(String(v).replace(/,/g,""));if(Number.isFinite(n)&&n>0)candidates.push(n);};
  for(const m of normalized.matchAll(/(?:N|長さ|要素数|頂点数|クエリ数|Q)\s*(?:≤|<=|以下|は最大|最大)?\s*(\d+(?:\.\d+)?)\s*(?:×|x|＊|\*)\s*10\s*\^?\s*(\d+)/gi))addNum(Number(m[1])*10**Number(m[2]));
  for(const m of normalized.matchAll(/(?:N|長さ|要素数|頂点数|クエリ数|Q)\s*(?:≤|<=|以下|は最大|最大)\s*([0-9,]+)/gi))addNum(m[1]);
@@ -123,7 +123,7 @@ function rankAlgorithms(a){
  const add=(k,s,r)=>{scores[k]+=s;if(r&&!why[k].includes(r))why[k].push(r);};
  if(n<=100){add("brute",5,"N が小さいため、全探索を検討できます。");add("dp",1,"状態数が小さければ DP も候補です。");}
  else if(n<=2000)add("brute",2,"制約次第で二重ループなどを検討できます。");
- if(a.data==="sequence"||a.data==="string")add("sort",1,"並べ替えで条件判定が簡単になる場合がありますが、必須とは限りません。");
+ if((a.data==="sequence"||a.data==="string")&&a.sorted==="yes")add("sort",2,"並び順を利用するため、ソートや整列済みデータの活用が候補です。");
  if(a.goal==="range")add("prefix",6,"区間の合計・和を扱うなら累積和が有力です。");
  if(a.queries==="many"){add("prefix",a.goal==="range"?2:1,"クエリが多いため、前計算で高速化できないか検討します。");add("binary",2,"各クエリで境界を探す構造なら二分探索も候補です。");}
  if(a.sorted==="yes")add("binary",6,"ソート済み・単調性がある条件は二分探索と相性が良いです。");
@@ -154,7 +154,7 @@ function renderDiagnosis(a,intro){
   ["O(2ᴺ)",rawN<=50?Math.pow(2,rawN):Infinity,rawN<=20?"△":"×"]
  ].map(([label,ops,judge])=>'<div class="complexity-row"><b>'+label+'</b><span>約 '+fmtOps(ops)+' 回</span><strong class="complexity-'+(judge==="◎"?"good":judge==="○"?"maybe":judge==="△"?"caution":"bad")+'">'+judge+'</strong></div>').join(""):'<div class="complexity-unknown">N の規模が未確定のため、具体的な回数は計算できません。問題文の制約を確認してください。</div>';
  const complexityPanel='<section class="complexity-panel"><div class="complexity-heading"><div><span class="mini-label">COMPLEXITY ESTIMATOR</span><h4>計算量の目安</h4></div><span>'+nlabel+'</span></div><div class="complexity-rows">'+complexityRows+'</div><p>回数は代表値 N を使った概算です。◎ 比較的余裕あり / ○ 候補 / △ 要検討 / × 厳しい可能性。Python・C++、制限時間、実装内容によって変わるため、最終判断には問題の制約全体を確認してください。</p></section>';
- const result=$("#diagnosisResults");result.innerHTML='<div class="diagnosis-result-head"><div><div class="eyebrow">ANALYSIS RESULT</div><h3>考えられる解法候補</h3><p>'+intro+'</p></div><button type="button" class="text-button" id="diagnosisAgain">条件を修正 ↻</button></div><div class="diagnosis-summary"><span><small>INPUT SIZE</small><b>'+nlabel+'</b></span><span><small>DATA</small><b>'+({sequence:"数列",grid:"グリッド",graph:"グラフ",string:"文字列",set:"集合",unknown:"未確定"}[a.data]||"未確定")+'</b></span><span><small>GOAL</small><b>'+({count:"数え上げ",range:"区間処理",search:"探索",shortest:"最短距離",minops:"最小操作回数",optimize:"最適化",connect:"連結性",unknown:"未確定"}[a.goal]||"未確定")+'</b></span></div>'+complexityPanel+results.map((r,i)=>'<article class="diagnosis-result-card"><div class="diagnosis-result-rank">0'+(i+1)+'</div><div class="diagnosis-result-main"><div class="diagnosis-result-title"><h4>'+r.name+'</h4><span>'+r.complexity+'</span></div><ul>'+r.reasons.slice(0,3).map(reason=>'<li>'+reason+'</li>').join("")+'</ul></div><span class="diagnosis-score">候補 '+r.score+'</span></article>').join("")+(results.length?"":'<div class="diagnosis-no-result">まだ条件が足りません。質問に回答するか、問題文に制約・求める内容を追加してください。</div>')+'<div class="diagnosis-caveat">これは入力条件から候補を絞るルールベース診断です。問題の詳細な構造や隠れた制約までは完全に判断できません。候補の中から、正当性と計算量を問題に照らして確認してください。</div>';
+ const result=$("#diagnosisResults");result.innerHTML='<div class="diagnosis-result-head"><div><div class="eyebrow">ANALYSIS RESULT</div><h3>考えられる解法候補</h3><p>'+intro+'</p></div><button type="button" class="text-button" id="diagnosisAgain">条件を修正 ↻</button></div><div class="diagnosis-summary"><span><small>INPUT SIZE</small><b>'+nlabel+'</b></span><span><small>DATA</small><b>'+({sequence:"数列",grid:"グリッド",graph:"グラフ",string:"文字列",set:"集合",unknown:"未確定"}[a.data]||"未確定")+'</b></span><span><small>GOAL</small><b>'+({count:"数え上げ",range:"区間処理",search:"探索",shortest:"最短距離",minops:"最小操作回数",optimize:"最適化",connect:"連結性",unknown:"未確定"}[a.goal]||"未確定")+'</b></span></div>'+complexityPanel+results.map((r,i)=>'<article class="diagnosis-result-card"><div class="diagnosis-result-rank">0'+(i+1)+'</div><div class="diagnosis-result-main"><div class="diagnosis-result-title"><h4>'+r.name+'</h4><span>'+r.complexity+'</span></div><ul>'+r.reasons.slice(0,3).map(reason=>'<li>'+reason+'</li>').join("")+'</ul></div><span class="diagnosis-score">根拠 '+r.score+'</span></article>').join("")+(results.length?"":'<div class="diagnosis-no-result">まだ条件が足りません。質問に回答するか、問題文に制約・求める内容を追加してください。</div>')+'<div class="diagnosis-caveat">これは入力条件から候補を絞るルールベース診断です。問題の詳細な構造や隠れた制約までは完全に判断できません。候補の中から、正当性と計算量を問題に照らして確認してください。</div>';
  $("#diagnosisAgain").addEventListener("click",()=>{diagnosisRoot.querySelector("#diagnosisResults").innerHTML="";diagnosisRoot.scrollIntoView({behavior:"smooth",block:"start"});});
 }
 $("#questionMode").addEventListener("click",()=>{diagnosisState.mode="questions";diagnosisForm();});
