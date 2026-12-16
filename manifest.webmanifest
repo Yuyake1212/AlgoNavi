@@ -1,0 +1,16 @@
+{
+  "name": "AlgoNavi",
+  "short_name": "AlgoNavi",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#10120f",
+  "theme_color": "#171a20",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
