@@ -17,11 +17,11 @@ $("#languageSelect").addEventListener("change",()=>{const l=$("#languageSelect")
 let filter="all";const cards=$$(".algorithm-card");function filterAlgorithms(){const q=$("#algorithmSearch").value.trim().toLowerCase();let count=0;cards.forEach(c=>{const ok=(filter==="all"||c.dataset.level===filter)&&(!q||(c.dataset.search+" "+c.textContent).toLowerCase().includes(q));c.hidden=!ok;if(ok)count++;});$("#emptyState").hidden=count!==0;}
 $("#algorithmSearch").addEventListener("input",filterAlgorithms);$$("#filterChips button").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.filter;$$("#filterChips button").forEach(x=>x.classList.toggle("active",x===b));filterAlgorithms();}));
 const diagnosisRoot=$("#diagnosisWorkspace");
-const diagnosisState={mode:"questions",answers:{n:"100000",data:"sequence",goal:"range",queries:"many",sorted:"unknown",graph:"unknown"},text:""};
+const diagnosisState={mode:"questions",answers:{n:"unknown",data:"unknown",goal:"unknown",queries:"unknown",sorted:"unknown",graph:"unknown"},text:""};
 const diagnosisOptions={
  n:[["100","N ≤ 100 程度"],["2000","N ≤ 2,000 程度"],["100000","N ≤ 2×10⁵ 程度"],["1000000000","N が非常に大きい / 数値の範囲が大きい"],["unknown","まだ分からない"]],
  data:[["sequence","数列・配列"],["grid","マス目・二次元グリッド"],["graph","頂点と辺・経路"],["string","文字列"],["set","集合・重複の管理"],["unknown","まだ分からない"]],
- goal:[["count","個数・通り数を数える"],["range","区間の合計・条件を調べる"],["search","存在判定・位置を探す"],["shortest","最短手数・最短距離"],["optimize","最大値・最小値を求める"],["connect","つながり・グループを調べる"]],
+ goal:[["count","個数・通り数を数える"],["range","区間の合計・条件を調べる"],["search","存在判定・位置を探す"],["shortest","最短手数・最短距離"],["optimize","最大値・最小値を求める"],["connect","つながり・グループを調べる"],["unknown","まだ分からない"]],
  queries:[["one","クエリは1回 / 少ない"],["many","同じ種類のクエリを何度も処理する"],["unknown","まだ分からない"]],
  sorted:[["yes","ソート済み / 単調性がある"],["no","順不同"],["unknown","分からない"]],
  graph:[["unweighted","辺の重みがすべて同じ"],["weighted","辺にコスト・重みがある"],["unknown","グラフかどうか分からない"]]
@@ -39,7 +39,7 @@ function diagnosisForm(){
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function analyzeProblemText(text){
- const a={...diagnosisState.answers};const t=text.toLowerCase();
+ const a={n:"unknown",data:"unknown",goal:"unknown",queries:"unknown",sorted:"unknown",graph:"unknown"};const t=text.toLowerCase();
  const nums=[...text.matchAll(/(?:n|長さ|要素数|頂点数|クエリ数|q)\s*[≤<=：:]?\s*(?:10\^?(\d+)|([0-9,]+)\s*[×x＊*]\s*10\^?(\d+)|([0-9,]+))/gi)];
  let max=0;for(const m of nums){const v=m[2]?Number(m[2].replace(/,/g,""))*10**Number(m[3]):m[4]?Number(m[4].replace(/,/g,"")):m[1]?10**Number(m[1]):0;max=Math.max(max,v);}
  if(max>0)a.n=max<=100?"100":max<=2000?"2000":max<=1000000?"100000":"1000000000";
@@ -60,7 +60,7 @@ function analyzeProblemText(text){
  return a;
 }
 function rankAlgorithms(a){
- const n=a.n==="100"?100:a.n==="2000"?2000:a.n==="100000"?100000:1e9;
+ const n=a.n==="100"?100:a.n==="2000"?2000:a.n==="100000"?100000:a.n==="1000000000"?1e9:Infinity;
  const scores={brute:0,sort:0,prefix:0,binary:0,dfs:0,bfs:0,dp:0,dsu:0,heap:0};
  const why={brute:[],sort:[],prefix:[],binary:[],dfs:[],bfs:[],dp:[],dsu:[],heap:[]};
  const add=(k,s,r)=>{scores[k]+=s;if(r)why[k].push(r);};
@@ -77,13 +77,13 @@ function rankAlgorithms(a){
  if(a.goal==="optimize"||a.goal==="count"){add("dp",4,"選択の組合せや部分問題に分けられるならDPを検討します。");}
  if(a.goal==="connect"){add("dsu",5,"グループの統合・同じ集合かの判定にはUnion-Findが適しています。");}
  if(a.data==="sequence"&&a.goal==="range")add("prefix",2,"配列の区間和を何度も求める場合、累積和なら前処理後 O(1) です。");
- if(n>=100000)add("brute",-3,"N が大きいため、単純な O(N²) は避けたい規模です。");
+ if(n>=100000&&Number.isFinite(n))add("brute",-3,"N が大きいため、単純な O(N²) は避けたい規模です。");
  const names={brute:["全探索","O(N) / O(N²) など"],sort:["ソート","O(N log N)"],prefix:["累積和","前処理 O(N)、区間和 O(1)"],binary:["二分探索","O(log N)"],dfs:["DFS（深さ優先探索）","O(V + E)"],bfs:["BFS（幅優先探索）","O(V + E)"],dp:["動的計画法（DP）","状態数 × 1状態あたりの遷移"],dsu:["Union-Find","ほぼ O(1) / 操作（償却）"],heap:["ダイクストラ法","O((V + E) log V)"]};
  return Object.keys(scores).map(k=>({key:k,name:names[k][0],complexity:names[k][1],score:scores[k],reasons:why[k]})).filter(x=>x.score>0).sort((x,y)=>y.score-x.score).slice(0,5);
 }
 function renderDiagnosis(a,intro){
  const results=rankAlgorithms(a),nlabel=({100:"N ≤ 100",2000:"N ≤ 2,000",100000:"N ≤ 2×10⁵",1000000000:"大きい / 未確定"})[a.n]||"未確定";
- const result=$("#diagnosisResults");result.innerHTML='<div class="diagnosis-result-head"><div><div class="eyebrow">ANALYSIS RESULT</div><h3>考えられる解法候補</h3><p>'+intro+'</p></div><button type="button" class="text-button" id="diagnosisAgain">条件を修正 ↻</button></div><div class="diagnosis-summary"><span><small>INPUT SIZE</small><b>'+nlabel+'</b></span><span><small>DATA</small><b>'+({sequence:"数列",grid:"グリッド",graph:"グラフ",string:"文字列",set:"集合",unknown:"未確定"}[a.data]||"未確定")+'</b></span><span><small>GOAL</small><b>'+({count:"数え上げ",range:"区間処理",search:"探索",shortest:"最短距離",optimize:"最適化",connect:"連結性"}[a.goal]||"未確定")+'</b></span></div>'+results.map((r,i)=>'<article class="diagnosis-result-card"><div class="diagnosis-result-rank">0'+(i+1)+'</div><div class="diagnosis-result-main"><div class="diagnosis-result-title"><h4>'+r.name+'</h4><span>'+r.complexity+'</span></div><ul>'+r.reasons.slice(0,3).map(reason=>'<li>'+reason+'</li>').join("")+'</ul></div><span class="diagnosis-score">候補 '+r.score+'</span></article>').join("")+(results.length?"":'<div class="diagnosis-no-result">まだ条件が足りません。質問に回答するか、問題文に制約・求める内容を追加してください。</div>')+'<div class="diagnosis-caveat">これは入力条件から候補を絞るルールベース診断です。問題の詳細な構造や隠れた制約までは完全に判断できません。候補の中から、正当性と計算量を問題に照らして確認してください。</div>';
+ const result=$("#diagnosisResults");result.innerHTML='<div class="diagnosis-result-head"><div><div class="eyebrow">ANALYSIS RESULT</div><h3>考えられる解法候補</h3><p>'+intro+'</p></div><button type="button" class="text-button" id="diagnosisAgain">条件を修正 ↻</button></div><div class="diagnosis-summary"><span><small>INPUT SIZE</small><b>'+nlabel+'</b></span><span><small>DATA</small><b>'+({sequence:"数列",grid:"グリッド",graph:"グラフ",string:"文字列",set:"集合",unknown:"未確定"}[a.data]||"未確定")+'</b></span><span><small>GOAL</small><b>'+({count:"数え上げ",range:"区間処理",search:"探索",shortest:"最短距離",optimize:"最適化",connect:"連結性",unknown:"未確定"}[a.goal]||"未確定")+'</b></span></div>'+results.map((r,i)=>'<article class="diagnosis-result-card"><div class="diagnosis-result-rank">0'+(i+1)+'</div><div class="diagnosis-result-main"><div class="diagnosis-result-title"><h4>'+r.name+'</h4><span>'+r.complexity+'</span></div><ul>'+r.reasons.slice(0,3).map(reason=>'<li>'+reason+'</li>').join("")+'</ul></div><span class="diagnosis-score">候補 '+r.score+'</span></article>').join("")+(results.length?"":'<div class="diagnosis-no-result">まだ条件が足りません。質問に回答するか、問題文に制約・求める内容を追加してください。</div>')+'<div class="diagnosis-caveat">これは入力条件から候補を絞るルールベース診断です。問題の詳細な構造や隠れた制約までは完全に判断できません。候補の中から、正当性と計算量を問題に照らして確認してください。</div>';
  $("#diagnosisAgain").addEventListener("click",()=>{diagnosisRoot.querySelector("#diagnosisResults").innerHTML="";diagnosisRoot.scrollIntoView({behavior:"smooth",block:"start"});});
 }
 $("#questionMode").addEventListener("click",()=>{diagnosisState.mode="questions";diagnosisForm();});
