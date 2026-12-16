@@ -47,7 +47,7 @@ function createWorker(){
         showOutput(data.output);
       }else{
         setStatus("実行エラー", "error");
-        showOutput(data.message);
+        showOutput(data.output || data.message || "実行中にエラーが発生しました。");
       }
     }
   };
