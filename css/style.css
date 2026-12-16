@@ -255,3 +255,19 @@ body.dark .account-menu button{color:#eef0e9}
 .settings-dialog #profileEmail{opacity:.75}
 body.dark .settings-dialog #profileSettingsForm label{color:#c3c9bb}
 @media(max-width:680px){.account-menu{top:calc(100% + 8px);right:0}.account-menu-user{padding:9px}}
+
+/* Profile avatar editor */
+.avatar-editor{display:flex;align-items:center;gap:15px;padding:14px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.avatar-preview{width:64px;height:64px;flex:none;overflow:hidden;border-radius:50%;display:grid;place-items:center;background:#f05a36;color:#fff;font-size:22px;font-weight:800}
+.avatar-preview img{width:100%;height:100%;object-fit:cover}
+.avatar-editor-copy{display:grid;gap:5px;min-width:0}
+.avatar-editor-copy strong{font-size:11px;color:var(--ink)}
+.avatar-editor-copy small{font-size:9px;line-height:1.6;color:var(--muted)}
+.avatar-actions{display:flex;align-items:center;gap:12px;margin-top:3px}
+.avatar-upload-button,.avatar-remove-button{font-size:9px;font-weight:800;cursor:pointer}
+.avatar-upload-button{color:var(--accent-dark)}
+.avatar-remove-button{border:0;background:transparent;color:var(--muted);padding:0}
+#accountAvatar{overflow:hidden}
+#accountAvatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+body.dark .avatar-editor{background:#111711}
+@media(max-width:430px){.avatar-editor{align-items:flex-start}.avatar-preview{width:54px;height:54px}}
