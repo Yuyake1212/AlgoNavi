@@ -53,7 +53,7 @@ function showAccount(user) {
   accountButton.setAttribute("aria-label", user ? "アカウントメニュー" : "ログイン");
 }
 function localSnapshot() {
-  const keys = ["algonavi-theme","algonavi-code","algonavi-stdin","algonavi-language"];
+  const keys = ["algonavi-theme","algonavi-code","algonavi-stdin","algonavi-language","algonavi-atcoder"];
   return Object.fromEntries(keys.filter(k => localStorage.getItem(k) !== null).map(k => [k,localStorage.getItem(k)]));
 }
 async function syncLocalToCloud() {
@@ -82,7 +82,7 @@ async function loadCloudData(user) {
   const data = snap.data().data || {};
   applyingRemote = true;
   Object.entries(data).forEach(([key,value]) => {
-    if (["algonavi-theme","algonavi-code","algonavi-stdin","algonavi-language"].includes(key) && typeof value === "string") {
+    if (["algonavi-theme","algonavi-code","algonavi-stdin","algonavi-language","algonavi-atcoder"].includes(key) && typeof value === "string") {
       localStorage.setItem(key,value);
     }
   });
