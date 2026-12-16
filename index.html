@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=studio-20261216">
+  <link rel="stylesheet" href="css/style.css?v=auth-tabs-20261216-2">
 </head>
 <body>
   <div class="app-shell">
@@ -25,10 +25,9 @@
         <button class="nav-item" data-page="library"><span class="nav-icon">▤</span><span>アルゴリズム学習</span><kbd>03</kbd></button>
         <button class="nav-item" data-page="profile"><span class="nav-icon">↗</span><span>AtCoder実績</span><kbd>04</kbd></button>
       </nav>
-      <button class="account-button" id="accountButton"><span id="accountAvatar">↗</span><span id="accountName">ログイン / 登録</span></button><div class="account-menu" id="accountMenu" hidden><button id="logoutButton" type="button">ログアウト</button></div><button class="theme-toggle" id="themeToggle" aria-label="テーマ切り替え">◐</button>
       <div class="sidebar-bottom">
         <div class="sidebar-note"><span class="live-dot"></span><div><strong>ローカル環境</strong><small>データはこの端末に保存</small></div></div>
-        <button class="theme-toggle" id="themeToggle"><span>◐</span> 外観を切り替える</button>
+        <button class="theme-toggle" id="themeToggle" type="button"><span>◐</span> 外観を切り替える</button>
         <div class="sidebar-footer">BUILT FOR PROBLEM SOLVERS<br>VERSION 0.1.0 · FOUNDATION</div>
       </div>
     </aside>
@@ -37,7 +36,7 @@
       <header class="topbar">
         <button class="mobile-menu" id="mobileMenu" aria-label="メニュー">☰</button>
         <div class="breadcrumbs"><span>ALGORITHM WORKSPACE</span><b>/</b><strong id="currentCrumb">アルゴリズム診断</strong></div>
-        <div class="topbar-right"><span class="status-pill"><i></i> SYSTEM READY</span><span class="topbar-divider"></span><button class="account-button" id="accountButton" type="button"><span class="user-chip" id="accountAvatar">↗</span><span id="accountName">ログイン</span></button><div class="account-menu" id="accountMenu" hidden><div class="account-menu-title">ACCOUNT</div><button id="logoutButton" hidden>ログアウト</button></div></div>
+        <div class="topbar-right"><span class="status-pill" id="syncStatus"><i></i> 端末内保存</span><span class="topbar-divider"></span><button class="account-button" id="accountButton" type="button"><span class="user-chip" id="accountAvatar">↗</span><span id="accountName">ログイン / 登録</span></button><div class="account-menu" id="accountMenu" hidden><div class="account-menu-title">ACCOUNT</div><button id="logoutButton" type="button" hidden>ログアウト</button></div></div>
       </header>
 
       <section class="page active" id="page-diagnosis">
