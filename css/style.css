@@ -317,3 +317,23 @@ body.dark .avatar-editor{background:#111711}
 body.dark .diagnosis-option span{background:#111711}
 body.dark .diagnosis-option input:checked+span{background:#382820}
 @media(max-width:680px){.diagnosis-workspace{padding:17px}.diagnosis-fields{grid-template-columns:1fr}.diagnosis-summary{grid-template-columns:1fr}.diagnosis-result-head{align-items:flex-start;flex-direction:column}.diagnosis-result-title{align-items:flex-start;flex-direction:column;gap:4px}}
+
+/* Local AI tutor */
+.local-ai-panel{margin-top:18px;padding:17px;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
+.local-ai-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.local-ai-head h3{font-size:15px;margin:5px 0}
+.local-ai-head p{font-size:9px;line-height:1.7;color:var(--muted);margin:0}
+.local-ai-badge{flex:none;padding:5px 8px;border:1px solid #8fc8a8;border-radius:5px;color:#26835c;font:8px "DM Mono",monospace}
+.local-ai-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:13px}
+.local-ai-actions span,.local-ai-note{font-size:9px;line-height:1.7;color:var(--muted)}
+.local-ai-progress{margin-top:12px}
+.local-ai-progress>div{display:flex;justify-content:space-between;font-size:9px;color:var(--muted);margin-bottom:5px}
+.local-ai-progress progress{width:100%;height:7px;accent-color:var(--accent)}
+.local-ai-panel>label{display:block;margin-top:14px;margin-bottom:6px;font-size:10px;font-weight:800}
+.local-ai-panel input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink);font-size:10px;outline:0}
+.local-ai-panel input:focus{border-color:var(--accent)}
+#askLocalAI{margin-top:9px}
+.local-ai-answer{margin-top:13px;padding:14px;border:1px solid var(--line);border-radius:7px;background:var(--paper);font-size:10px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+.local-ai-note{margin:10px 0 0}
+body.dark .local-ai-panel{background:#151a14}
+@media(max-width:520px){.local-ai-head{flex-direction:column}.local-ai-actions{align-items:flex-start;flex-direction:column}}
