@@ -23,7 +23,7 @@ const accountAvatar = $("#accountAvatar");
 const accountMenu = $("#accountMenu");
 const logoutButton = $("#logoutButton");
 const resetButton = $("#resetPasswordButton");
-const openAccount = () => { dialog.showModal(); setMode("login"); };
+const openAccount = () => { dialog.showModal(); setMode("login"); if (!configured) setMessage("先にFirebaseの設定を完了してください。手順は FIREBASE_SETUP.md にあります。",true); };
 let mode = "login";
 let auth = null;
 let db = null;
@@ -150,6 +150,7 @@ logoutButton.addEventListener("click",async () => {
 if (!configured) {
   showAccount(null);
   accountButton.title = "Firebase設定が必要です";
+  submit.disabled = true;
   setMessage("Firebaseの設定がまだ完了していません。");
 } else {
   try {
