@@ -142,10 +142,61 @@ $("#questionMode").addEventListener("click",()=>{diagnosisState.mode="questions"
 $("#textMode").addEventListener("click",()=>{diagnosisState.mode="text";diagnosisForm();});
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function renderChart(h){const el=$("#ratingChart");if(!h.length){el.innerHTML='<div class="chart-empty">レーティング履歴がありません。</div>';return;}const w=760,H=220,p=24,vals=h.map(x=>Number(x.NewRating??0)).filter(Number.isFinite),min=Math.min(0,...vals),max=Math.max(400,...vals),x=i=>p+i*(w-2*p)/Math.max(1,vals.length-1),y=v=>H-p-(v-min)/(max-min||1)*(H-2*p),pts=h.map((v,i)=>x(i)+","+y(Number(v.NewRating??0))).join(" ");el.innerHTML='<svg viewBox="0 0 '+w+' '+H+'" role="img" aria-label="レーティング推移"><polyline points="'+pts+'" fill="none" stroke="#b6ef43" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+h.map((v,i)=>'<circle cx="'+x(i)+'" cy="'+y(Number(v.NewRating??0))+'" r="3" fill="#b6ef43"/>').join("")+'</svg><div class="chart-axis"><span>'+esc(h[0].EndTime||"")+'</span><span>'+esc(h[h.length-1].EndTime||"")+'</span></div>';}
-async function loadAtcoder(u,force=false){const key="algonavi-atcoder-data-"+u,c=localStorage.getItem(key);if(c&&!force){try{const d=JSON.parse(c);if(Date.now()-d.savedAt<900000){render(d);return;}}catch{}}
-$("#submissionNote").textContent="取得中…";$("#ratingChart").innerHTML='<div class="chart-empty">AtCoderからデータを取得しています…</div>';
-try{const r=await fetch("https://kenkoooo.com/atcoder/proxy/users/"+encodeURIComponent(u)+"/history/json");if(!r.ok)throw new Error("ユーザーが見つからないか、履歴を取得できません。");const history=await r.json();if(!Array.isArray(history))throw new Error("履歴データの形式が違います。");let submissions=[];try{await new Promise(ok=>setTimeout(ok,1100));const from=Math.floor(Date.now()/1000-90*86400),sr=await fetch("https://kenkoooo.com/atcoder/atcoder-api/v3/user/submissions?user="+encodeURIComponent(u)+"&from_second="+from);if(sr.ok)submissions=await sr.json();}catch(e){console.warn(e);}const ac=submissions.filter(s=>s.result==="AC"),unique=new Set(ac.map(s=>s.problem_id));const d={history,submissions:submissions.length,acCount:unique.size,savedAt:Date.now()};localStorage.setItem(key,JSON.stringify(d));render(d);}catch(e){$("#submissionNote").textContent="取得できませんでした";$("#ratingChart").innerHTML='<div class="chart-empty">'+esc(e.message||"データ取得に失敗しました。")+'<br>時間をおいて再試行してください。</div>';toast("AtCoderデータの取得に失敗しました。");}}
-function render(d){const h=d.history||[],last=h[h.length-1]||{},ratings=h.map(x=>Number(x.NewRating??0)).filter(Number.isFinite);$("#currentRating").textContent=last.NewRating??"—";$("#highestRating").textContent=ratings.length?Math.max(...ratings):"—";$("#contestCount").textContent=h.length;$("#acCount").textContent=d.acCount??"—";$("#recentAc").textContent=d.acCount??"—";$("#ratingRank").textContent=last.Place?"最終順位 "+last.Place:"AtCoderレーティング履歴";$("#submissionNote").textContent=(d.submissions??0)+"件の提出を確認";$("#difficultyStats").textContent="今後拡張";$("#lastSynced").textContent=new Date(d.savedAt).toLocaleString("ja-JP");renderChart(h);$("#contestList").innerHTML=h.slice(-8).reverse().map(x=>'<div class="contest-row"><div><b>'+esc(x.ContestName||x.ContestScreenName||"Contest")+'</b><small>'+esc(x.EndTime||"")+'</small></div><strong>'+esc(x.NewRating??"—")+'</strong></div>').join("")||'<div class="chart-empty">コンテスト履歴がありません。</div>';}
+async function fetchJsonWithTimeout(url,ms=12000){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),ms);
+ try{const response=await fetch(url,{signal:controller.signal,cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);return await response.json();}
+ finally{clearTimeout(timer);}
+}
+async function loadAtcoder(u,force=false){
+ const key="algonavi-atcoder-data-"+u,c=localStorage.getItem(key);
+ if(c&&!force){try{const d=JSON.parse(c);if(Date.now()-d.savedAt<900000){render(d);return;}}catch{}}
+ $("#submissionNote").textContent="取得中…";
+ $("#ratingChart").innerHTML='<div class="chart-empty">AtCoderからデータを取得しています…</div>';
+ $("#contestList").innerHTML='<div class="chart-empty">コンテスト履歴を取得しています…</div>';
+ const encoded=encodeURIComponent(u);
+ try{
+  let history,lastError;
+  const historyUrls=[
+   "https://kenkoooo.com/atcoder/proxy/users/"+encoded+"/history/json",
+   "https://atcoder.jp/users/"+encoded+"/history/json"
+  ];
+  for(const url of historyUrls){
+   try{const data=await fetchJsonWithTimeout(url);if(!Array.isArray(data))throw new Error("履歴データの形式が不正です");history=data;break;}
+   catch(e){lastError=e;console.warn("[AlgoNavi] AtCoder history endpoint failed:",url,e);}
+  }
+  if(!history)throw new Error(lastError?.name==="AbortError"?"データ取得がタイムアウトしました。":"ユーザー名が正しいか確認してください。AtCoderの履歴を取得できませんでした。");
+  let submissions=[];
+  try{
+   await new Promise(ok=>setTimeout(ok,1100));
+   const from=Math.floor(Date.now()/1000-90*86400);
+   const data=await fetchJsonWithTimeout("https://kenkoooo.com/atcoder/atcoder-api/v3/user/submissions?user="+encoded+"&from_second="+from,15000);
+   if(Array.isArray(data))submissions=data;
+  }catch(e){console.warn("[AlgoNavi] Submission data unavailable:",e);}
+  const ac=submissions.filter(s=>s.result==="AC"),unique=new Set(ac.map(s=>s.problem_id));
+  const d={history,submissions:submissions.length,acCount:unique.size,savedAt:Date.now()};
+  localStorage.setItem(key,JSON.stringify(d));
+  render(d);
+ }catch(e){
+  $("#submissionNote").textContent="取得できませんでした";
+  $("#ratingChart").innerHTML='<div class="chart-empty">'+esc(e.message||"データ取得に失敗しました。")+'<br>ユーザー名と通信環境を確認して再試行してください。</div>';
+  $("#contestList").innerHTML='<div class="chart-empty">コンテスト履歴を表示できません。</div>';
+  toast("AtCoder連携に失敗しました。");
+ }
+}
+function render(d){
+ const h=d.history||[],last=h[h.length-1]||{},ratings=h.map(x=>Number(x.NewRating??0)).filter(Number.isFinite);
+ $("#currentRating").textContent=last.NewRating??"—";
+ $("#highestRating").textContent=ratings.length?Math.max(...ratings):"—";
+ $("#contestCount").textContent=h.length;
+ $("#acCount").textContent=d.acCount??"—";
+ $("#recentAc").textContent=d.acCount??"—";
+ $("#ratingRank").textContent=last.Place?"最終順位 "+last.Place:(h.length?"AtCoderレーティング履歴":"連携済み・Ratedコンテスト参加履歴なし");
+ $("#submissionNote").textContent=(d.submissions??0)+"件の提出を確認"+((d.submissions??0)===0?"（提出データ未取得の可能性あり）":"");
+ $("#difficultyStats").textContent="今後拡張";
+ $("#lastSynced").textContent=new Date(d.savedAt).toLocaleString("ja-JP");
+ renderChart(h);
+ $("#contestList").innerHTML=h.slice(-8).reverse().map(x=>'<div class="contest-row"><div><b>'+esc(x.ContestName||x.ContestScreenName||"Contest")+'</b><small>'+esc(x.EndTime||"")+'</small></div><strong>'+esc(x.NewRating??"—")+'</strong></div>').join("")||(h.length===0?'<div class="chart-empty">連携済みです。Ratedコンテストの参加履歴はまだありません。</div>':'<div class="chart-empty">コンテスト履歴がありません。</div>');
+}
 function connectAtcoder(){const u=$("#atcoderUsername").value.trim();if(!u){toast("AtCoderユーザー名を入力してください。");return;}if(!/^[A-Za-z0-9_]{1,32}$/.test(u)){toast("ユーザー名の形式を確認してください。");return;}localStorage.setItem("algonavi-atcoder",u);changed();loadAtcoder(u,true);}
 $("#saveAtcoder").addEventListener("click",connectAtcoder);$("#refreshAtcoder").addEventListener("click",()=>{const u=$("#atcoderUsername").value.trim();if(u)loadAtcoder(u,true);});
 function loadSavedAtcoder(){const u=localStorage.getItem("algonavi-atcoder");if(u){$("#atcoderUsername").value=u;loadAtcoder(u);}}
