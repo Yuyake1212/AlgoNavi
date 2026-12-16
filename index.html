@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f5f7fb">
+  <meta name="theme-color" content="#10120f">
   <meta name="description" content="AtCoder・競技プログラミングのための学習と開発支援ツール AlgoNavi">
   <title>AlgoNavi — Competitive Programming Toolkit</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,6 +23,7 @@
         <button class="nav-item active" data-page="diagnosis"><span class="nav-icon">⌕</span><span>アルゴリズム診断</span><kbd>01</kbd></button>
         <button class="nav-item" data-page="editor"><span class="nav-icon">⌘</span><span>コード実行</span><kbd>02</kbd></button>
         <button class="nav-item" data-page="library"><span class="nav-icon">▤</span><span>アルゴリズム学習</span><kbd>03</kbd></button>
+        <button class="nav-item" data-page="profile"><span class="nav-icon">↗</span><span>AtCoder実績</span><kbd>04</kbd></button>
       </nav>
       <div class="sidebar-bottom">
         <div class="sidebar-note"><span class="live-dot"></span><div><strong>ローカル環境</strong><small>データはこの端末に保存</small></div></div>
@@ -103,6 +104,14 @@ print(sum(a))</textarea><div class="editor-foot"><span>● 自動保存</span><s
         <div class="library-footer">MORE ALGORITHMS WILL BE ADDED <span>↗</span></div>
       </section>
 
+
+      <section class="page" id="page-profile">
+        <div class="profile-heading"><div><div class="eyebrow">04 / ATCODER PERFORMANCE</div><h1>積み重ねを、<em>見える化する。</em></h1><p>AtCoderの参加履歴・レーティング・精進記録をまとめて確認。</p></div><a class="atcoder-link" href="https://atcoder.jp/" target="_blank" rel="noopener">AtCoder ↗</a></div>
+        <div class="atcoder-connect"><div><span class="mini-label">ATCODER USERNAME</span><div class="connect-title">AtCoderアカウントを連携</div><p>ユーザー名を登録すると公開データを取得できます。パスワードは不要です。</p></div><div class="connect-form"><input id="atcoderUsername" placeholder="AtCoderユーザー名" maxlength="32"><button class="button button-primary" id="saveAtcoder">連携・更新 ↗</button></div></div>
+        <div class="stats-grid"><article class="stat-card stat-main"><span>現在のレーティング</span><strong id="currentRating">—</strong><small id="ratingRank">ユーザー名を登録してください</small></article><article class="stat-card"><span>最高レーティング</span><strong id="highestRating">—</strong><small>自己ベスト</small></article><article class="stat-card"><span>参加コンテスト</span><strong id="contestCount">—</strong><small>Rated / Unrated</small></article><article class="stat-card"><span>ACした問題</span><strong id="acCount">—</strong><small id="submissionNote">取得後に集計</small></article></div>
+        <div class="profile-columns"><section class="data-panel"><div class="panel-heading"><div><span class="mini-label">RATING HISTORY</span><h2>レーティング推移</h2></div><span class="data-source">AtCoder公開データ</span></div><div id="ratingChart" class="rating-chart"><div class="chart-empty">AtCoderユーザー名を登録してデータを読み込んでください。</div></div></section><section class="data-panel"><div class="panel-heading"><div><span class="mini-label">RECENT CONTESTS</span><h2>最近のコンテスト</h2></div></div><div id="contestList" class="contest-list"><div class="chart-empty">コンテスト結果はここに表示されます。</div></div></section></div>
+        <section class="data-panel practice-panel"><div class="panel-heading"><div><span class="mini-label">PRACTICE TRACKER</span><h2>精進記録</h2></div><button class="text-button" id="refreshAtcoder">データを更新 ↻</button></div><div class="practice-summary"><div><strong id="recentAc">—</strong><span>直近90日間のAC</span></div><div><strong id="difficultyStats">—</strong><span>難易度データ</span></div><div><strong id="lastSynced">未取得</strong><span>最終更新</span></div></div><p class="data-disclaimer">精進記録は公開提出データから集計します。現段階では直近90日間・取得可能な最大500件を対象とします。データ提供元の仕様やアクセス制限により、取得できない場合があります。</p></section>
+      </section>
       <footer class="main-footer"><span>AlgoNavi <b>0.1.0</b></span><span>MADE FOR THINKING, BUILT FOR SOLVING.</span><span>© 2026 ALGONAVI</span></footer>
     </main>
   </div>
