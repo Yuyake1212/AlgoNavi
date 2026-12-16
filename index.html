@@ -153,12 +153,12 @@ print(sum(a))</textarea></div><div class="python-suggestions" id="pythonSuggesti
   const stdin=document.getElementById("stdinInput"), output=document.getElementById("codeOutput");
   const placeholder=document.getElementById("outputPlaceholder");
   const gutter=document.getElementById("codeLineNumbers"),lineInfo=document.getElementById("editorLineInfo");
-  const updateLineNumbers=()=>{if(!gutter||!code)return;const count=code.value.split("\\n").length;gutter.textContent=Array.from({length:count},(_,i)=>i+1).join("\\n");if(lineInfo)lineInfo.textContent=count+" 行";gutter.scrollTop=code.scrollTop;};
+  const updateLineNumbers=()=>{if(!gutter||!code)return;const count=code.value.split("\n").length;gutter.textContent=Array.from({length:count},(_,i)=>i+1).join("\n");if(lineInfo)lineInfo.textContent=count+" 行";gutter.scrollTop=code.scrollTop;};
   code.addEventListener("input",updateLineNumbers);code.addEventListener("scroll",()=>{if(gutter)gutter.scrollTop=code.scrollTop;});
   updateLineNumbers();
   document.getElementById("editorCopy")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(code.value);state("コードをコピーしました","success");}catch(e){state("コピーできません。コードを選択してコピーしてください","error");}});
-  document.getElementById("editorReset")?.addEventListener("click",()=>{code.value="# 1. 入力を受け取る\\nn = int(input())\\na = list(map(int, input().split()))\\n\\n# 2. 合計を計算して出力する\\nprint(sum(a))";code.dispatchEvent(new Event("input",{bubbles:true}));updateLineNumbers();state("サンプルコードに戻しました","success");});
-  document.getElementById("inputExample")?.addEventListener("click",()=>{stdin.value="5\\n1 2 3 4 5";stdin.dispatchEvent(new Event("input",{bubbles:true}));});
+  document.getElementById("editorReset")?.addEventListener("click",()=>{code.value="# 1. 入力を受け取る\nn = int(input())\\na = list(map(int, input().split()))\\n\\n# 2. 合計を計算して出力する\\nprint(sum(a))";code.dispatchEvent(new Event("input",{bubbles:true}));updateLineNumbers();state("サンプルコードに戻しました","success");});
+  document.getElementById("inputExample")?.addEventListener("click",()=>{stdin.value="5\n1 2 3 4 5";stdin.dispatchEvent(new Event("input",{bubbles:true}));});
   document.getElementById("inputClear")?.addEventListener("click",()=>{stdin.value="";stdin.dispatchEvent(new Event("input",{bubbles:true}));stdin.focus();});
   const status=document.querySelector(".output-panel .output-status");
   if(!button||!code||!stdin||!output||!placeholder||!status) return;
