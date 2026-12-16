@@ -449,3 +449,6 @@ body.dark .library-check{background:#252d23;border-color:#343c31}
 .atcoder-connection-status{width:100%;flex:1 0 100%;margin:0;padding:8px 12px;border-radius:6px;background:#ffffff12;color:#d9e3d2;font-size:10px;line-height:1.7;overflow-wrap:anywhere}
 .atcoder-connection-status[data-state="success"]{color:#b7e7bd}
 .atcoder-connection-status[data-state="error"]{background:#7d302b33;color:#ffd0c9}
+
+/* Rating chart hover details */
+.rating-chart{position:relative;isolation:isolate}.rating-chart svg{display:block;touch-action:pan-y}.rating-chart .rating-hit{cursor:crosshair;outline:none}.rating-chart .rating-hit:focus{stroke:#d9f6a8;stroke-width:2}.rating-tooltip{position:absolute;z-index:5;min-width:205px;max-width:250px;padding:10px 12px;border:1px solid #526247;border-radius:8px;background:#20291f;color:#eaf1e4;box-shadow:0 8px 24px #0005;font-size:10px;line-height:1.7;pointer-events:none}.rating-tooltip[hidden]{display:none}.rating-tooltip b,.rating-tooltip strong,.rating-tooltip span{display:block}.rating-tooltip b{font-size:11px;color:#d5edb7}.rating-tooltip strong{font:700 20px "DM Mono",monospace;color:#b6ef43;margin:3px 0}.rating-tooltip strong small{font:9px sans-serif;color:#aab69f}.rating-tooltip span{color:#b4c0ac}
