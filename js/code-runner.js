@@ -21,7 +21,7 @@ function showOutput(text){
 }
 function createWorker(){
   if(worker) worker.terminate();
-  worker = new Worker(new URL("./python-worker.js", import.meta.url));
+  worker = new Worker(new URL("./python-worker.js", import.meta.url), {type:"module"});
   ready = false;
   worker.onmessage = (event) => {
     const data = event.data || {};
