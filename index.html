@@ -86,7 +86,7 @@
         <div class="editor-layout"><div class="code-panel"><div class="panel-top"><span><i class="panel-dot"></i> EDITOR</span><span>LOCAL DRAFT</span></div><textarea id="codeInput" spellcheck="false" aria-label="コードエディタ" placeholder="# ここにコードを書けます">n = int(input())
 a = list(map(int, input().split()))
 
-print(sum(a))</textarea><div class="editor-foot"><span>● 自動保存</span><span id="languageHint">Python 3 · 入力を受け取って合計を出力</span></div></div><div class="io-column"><div class="io-panel"><div class="panel-top"><span>STANDARD INPUT</span><span>stdin</span></div><textarea id="stdinInput" spellcheck="false" placeholder="5&#10;1 2 3 4 5">5
+print(sum(a))</textarea><div class="python-suggestions" id="pythonSuggestions" hidden role="listbox" aria-label="Pythonの入力候補"></div><div class="editor-foot"><span>● 自動保存</span><span id="languageHint">Python 3 · 入力を受け取って合計を出力</span></div></div><div class="io-column"><div class="io-panel"><div class="panel-top"><span>STANDARD INPUT</span><span>stdin</span></div><textarea id="stdinInput" spellcheck="false" placeholder="5&#10;1 2 3 4 5">5
 1 2 3 4 5</textarea></div><div class="io-panel output-panel"><div class="panel-top"><span>OUTPUT</span><span class="output-status">待機中</span></div><div class="output-placeholder" id="outputPlaceholder">実行結果はここに表示されます。</div><pre class="code-output" id="codeOutput" hidden></pre></div></div></div>
         <div class="notice-panel"><span class="notice-symbol">ⓘ</span><div><strong>Pythonは端末のブラウザ内で実行します。</strong><p>初回のみ実行エンジンの読み込みが必要です。コードと標準入力は外部の実行サーバーへ送信しません。1回の実行は10秒で停止します。C++は次の段階で対応予定です。</p></div></div>
       </section>
@@ -135,25 +135,96 @@ print(sum(a))</textarea><div class="editor-foot"><span>● 自動保存</span><s
     if(!worker||!ready||busy)return;
     busy=true;button.disabled=true;button.textContent="実行中…";
     state("実行中","running");show("Pythonコードを実行しています…");
-    runTimer=setTimeout(()=>{stop();reset();state("タイムアウト","error");show("実行時間が10秒を超えたため停止しました。");},10000);
+    clearTimeout(runTimer);
+    runTimer=setTimeout(()=>{stop();reset();state("タイムアウト","error");show("実行時間が10秒を超えたため停止しました。次回実行時に環境を再読み込みします。");},10000);
     worker.postMessage({type:"run",code:code.value,stdin:stdin.value});
+  };
+  const createWorker=()=>{
+    if(worker)return true;
+    try{worker=new Worker("./js/python-worker.js?v=persistent-20261216-1");}
+    catch(e){reset();state("起動エラー","error");show("ワーカー起動失敗: "+(e.message||e));return false;}
+    worker.onmessage=(event)=>{
+      const d=event.data||{};
+      if(d.type==="ready"){
+        clearTimeout(initTimer);ready=true;busy=false;
+        state("Python準備完了","success");show("Python実行環境の準備ができました。");
+        run();
+      }else if(d.type==="fatal"){
+        stop();reset();state("読み込み失敗","error");show("Python読み込み失敗:\n"+d.message);
+      }else if(d.type==="result"||d.type==="error"){
+        clearTimeout(runTimer);reset();
+        state(d.type==="result"?"実行完了":"実行エラー",d.type==="result"?"success":"error");
+        show(d.output||d.message||"(出力なし)");
+      }
+    };
+    worker.onerror=(e)=>{stop();reset();state("実行環境エラー","error");show("ワーカーエラー: "+(e.message||"詳細不明"));};
+    return true;
   };
   button.addEventListener("click",()=>{
     if(busy)return;
     if(!code.value.trim()){state("コードが空です","error");show("実行するPythonコードを入力してください。");return;}
+    if(ready){run();return;}
     busy=true;button.disabled=true;button.textContent="Python準備中…";
-    state("Pythonを読み込み中","running");show("初回はPython実行環境を読み込みます。");
-    try{if(worker)worker.terminate();ready=false;worker=new Worker("./js/python-worker.js?v=inline-20261216-1");}
-    catch(e){reset();state("起動エラー","error");show("ワーカー起動失敗: "+(e.message||e));return;}
-    worker.onmessage=(event)=>{
-      const d=event.data||{};
-      if(d.type==="ready"){clearTimeout(initTimer);ready=true;busy=false;run();}
-      else if(d.type==="fatal"){stop();reset();state("読み込み失敗","error");show("Python読み込み失敗:\n"+d.message);}
-      else if(d.type==="result"||d.type==="error"){clearTimeout(runTimer);reset();state(d.type==="result"?"実行完了":"実行エラー",d.type==="result"?"success":"error");show(d.output||d.message||"(出力なし)");}
-    };
-    worker.onerror=(e)=>{stop();reset();state("実行環境エラー","error");show("ワーカーエラー: "+(e.message||"詳細不明"));};
+    state("Pythonを読み込み中","running");show("初回のみPython実行環境を読み込みます。次回からは同じ環境を再利用します。");
+    if(!createWorker()){return;}
     initTimer=setTimeout(()=>{stop();reset();state("読み込みタイムアウト","error");show("60秒以内にPythonの読み込みが完了しませんでした。");},60000);
     worker.postMessage({type:"init"});
+  });
+  // Python editor: automatic bracket/quote pairing and lightweight completion.
+  const suggestions=document.getElementById("pythonSuggestions");
+  const words=["abs","all","any","append","enumerate","filter","float","for","format","from","if","elif","else","in","input","int","isinstance","items","join","len","list","map","max","min","next","open","print","range","reversed","round","set","sorted","str","sum","tuple","zip","True","False","None","and","break","class","continue","def","dict","import","not","or","pass","return","while"];
+  let suggestionItems=[],suggestionIndex=0;
+  const hideSuggestions=()=>{if(suggestions){suggestions.hidden=true;suggestions.innerHTML="";}suggestionItems=[];};
+  const insertAtCursor=(value,back=0)=>{
+    const a=code.selectionStart,b=code.selectionEnd;
+    code.setRangeText(value,a,b,"end");
+    if(back)code.setSelectionRange(a+value.length-back,a+value.length-back);
+    code.dispatchEvent(new Event("input",{bubbles:true}));
+  };
+  const updateSuggestions=()=>{
+    if(!suggestions)return;
+    const pos=code.selectionStart, before=code.value.slice(0,pos);
+    const match=before.match(/[A-Za-z_][A-Za-z0-9_]*$/);
+    if(!match||match[0].length<2){hideSuggestions();return;}
+    const prefix=match[0];
+    suggestionItems=words.filter(w=>w.toLowerCase().startsWith(prefix.toLowerCase())&&w!==prefix).slice(0,7);
+    if(!suggestionItems.length){hideSuggestions();return;}
+    suggestionIndex=0;
+    suggestions.innerHTML=suggestionItems.map((w,i)=>'<button type="button" class="python-suggestion'+(i===0?' active':'')+'" data-index="'+i+'"><span>'+w+'</span><small>Python</small></button>').join("");
+    suggestions.hidden=false;
+  };
+  const acceptSuggestion=()=>{
+    if(!suggestionItems.length)return false;
+    const pos=code.selectionStart, match=code.value.slice(0,pos).match(/[A-Za-z_][A-Za-z0-9_]*$/);
+    if(!match)return false;
+    const word=suggestionItems[suggestionIndex];
+    code.setRangeText(word,pos-match[0].length,pos,"end");
+    code.dispatchEvent(new Event("input",{bubbles:true}));hideSuggestions();return true;
+  };
+  code.addEventListener("input",updateSuggestions);
+  code.addEventListener("click",updateSuggestions);
+  code.addEventListener("keydown",(e)=>{
+    if(suggestions&&!suggestions.hidden&&suggestionItems.length){
+      if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+        e.preventDefault();suggestionIndex=(suggestionIndex+(e.key==="ArrowDown"?1:-1)+suggestionItems.length)%suggestionItems.length;
+        suggestions.querySelectorAll(".python-suggestion").forEach((b,i)=>b.classList.toggle("active",i===suggestionIndex));return;
+      }
+      if(e.key==="Tab"||e.key==="Enter"){e.preventDefault();acceptSuggestion();return;}
+      if(e.key==="Escape"){hideSuggestions();return;}
+    }
+    const pairs={"(":")","[":"]","{":"}",'"':'"',"'":"'"};const s=code.selectionStart,t=code.selectionEnd;
+    if(e.key==="Tab"){e.preventDefault();insertAtCursor("    ");return;}
+    if(e.key==="Backspace"&&s===t){const ch=code.value[s-1],close=pairs[ch];if(close&&code.value[s]===close){e.preventDefault();code.setRangeText("",s-1,s+1,"end");code.dispatchEvent(new Event("input",{bubbles:true}));return;}}
+    if(pairs[e.key]&&s===t){
+      if((e.key==='"'||e.key==="'")&&code.value[s]===e.key){e.preventDefault();code.setSelectionRange(s+1,s+1);return;}
+      e.preventDefault();insertAtCursor(e.key+pairs[e.key],1);return;
+    }
+    if("([{".includes(e.key)&&pairs[e.key]&&s!==t){
+      e.preventDefault();const selected=code.value.slice(s,t);code.setRangeText(e.key+selected+pairs[e.key],s,t,"select");code.setSelectionRange(s+1,s+1+selected.length);code.dispatchEvent(new Event("input",{bubbles:true}));
+    }
+  });
+  suggestions?.addEventListener("mousedown",(e)=>{
+    const b=e.target.closest(".python-suggestion");if(!b)return;e.preventDefault();suggestionIndex=Number(b.dataset.index);acceptSuggestion();
   });
   console.info("[AlgoNavi] inline code runner initialized");
 })();
