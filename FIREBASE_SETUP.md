@@ -47,7 +47,7 @@ Firebase Console → Authentication → Settings → Authorized domains に、Gi
 
 ## 保存されるデータ
 
-ユーザーごとに `users/{uid}/private/appData` に、テーマ・エディタのコード・標準入力などを保存します。各ユーザーは自分のUID配下しか読み書きできません。
+ユーザーごとに `users/{uid}/private/appData` に、テーマ・エディタのコード・標準入力・AtCoderユーザー名などを保存します。各ユーザーは自分のUID配下しか読み書きできません。
 
 ## 無料枠について
 
