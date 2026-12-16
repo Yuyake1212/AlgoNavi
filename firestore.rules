@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    match /users/{uid} {
+      allow read, create, update, delete: if isOwner(uid);
+
+      match /private/{document=**} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+
+    // その他のパスはすべて拒否
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
