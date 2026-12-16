@@ -166,7 +166,7 @@ function atcoderStatus(message,kind=""){
  el.textContent=message;el.dataset.state=kind;
 }
 async function loadAtcoder(u,force=false){
- const key="algonavi-atcoder-data-"+u,c=localStorage.getItem(key);
+ const key="algonavi-atcoder-data-v2-"+u,c=localStorage.getItem(key);
  if(c&&!force){
   try{const d=JSON.parse(c);if(Date.now()-d.savedAt<900000){render(d);atcoderStatus("接続済み："+u+"（保存データを表示中）","success");return;}}catch{}
  }
