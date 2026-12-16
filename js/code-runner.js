@@ -4,84 +4,102 @@ const codeInput = $("#codeInput");
 const stdinInput = $("#stdinInput");
 const output = $("#codeOutput");
 const placeholder = $("#outputPlaceholder");
-const status = document.querySelector(".output-status");
+const outputPanel = output?.closest(".output-panel");
+const status = outputPanel?.querySelector(".output-status");
+
 let worker = null;
 let ready = false;
 let running = false;
 let timeoutId = null;
+let initTimeoutId = null;
 
 function setStatus(text, kind=""){
+  if(!status) return;
   status.textContent = text;
   status.className = "output-status" + (kind ? " is-" + kind : "");
 }
 function showOutput(text){
+  if(!output || !placeholder) return;
   placeholder.hidden = true;
   output.hidden = false;
   output.textContent = text;
 }
-function createWorker(){
+function resetButton(){
+  running = false;
+  if(runButton){
+    runButton.disabled = false;
+    runButton.textContent = "▶ 実行";
+  }
+}
+function stopWorker(){
+  clearTimeout(timeoutId);
+  clearTimeout(initTimeoutId);
   if(worker) worker.terminate();
-  worker = new Worker(new URL("./python-worker.js", import.meta.url), {type:"module"});
+  worker = null;
   ready = false;
+}
+function createWorker(){
+  stopWorker();
+  try {
+    worker = new Worker(new URL("./python-worker.js?v=classic-20261216-2", import.meta.url));
+  } catch(error) {
+    resetButton();
+    setStatus("実行環境を起動できません", "error");
+    showOutput("Python実行ワーカーを起動できませんでした。\n" + String(error.message || error));
+    return null;
+  }
   worker.onmessage = (event) => {
     const data = event.data || {};
     if(data.type === "ready"){
+      clearTimeout(initTimeoutId);
       ready = true;
       setStatus("準備完了", "success");
-      runButton.disabled = false;
-      runButton.textContent = "▶ 実行";
       if(running) execute();
-    }else if(data.type === "fatal"){
-      running = false;
-      runButton.disabled = false;
-      runButton.textContent = "▶ 実行";
+      else resetButton();
+      return;
+    }
+    if(data.type === "fatal"){
+      stopWorker();
+      resetButton();
       setStatus("読み込み失敗", "error");
-      showOutput("Python実行環境を読み込めませんでした。\n" + data.message + "\n\nネットワーク接続を確認して、もう一度実行してください。");
-    }else if(data.type === "result" || data.type === "error"){
+      showOutput("Python実行環境を読み込めませんでした。\n" + data.message + "\n\n通信環境を確認して、もう一度お試しください。");
+      return;
+    }
+    if(data.type === "result" || data.type === "error"){
       clearTimeout(timeoutId);
-      running = false;
-      runButton.disabled = false;
-      runButton.textContent = "▶ 実行";
+      resetButton();
       if(data.type === "result"){
         setStatus("実行完了", "success");
-        showOutput(data.output);
-      }else{
+      } else {
         setStatus("実行エラー", "error");
-        showOutput(data.output || data.message || "実行中にエラーが発生しました。");
       }
+      showOutput(data.output || data.message || "(出力なし)");
     }
   };
   worker.onerror = (event) => {
-    clearTimeout(timeoutId);
-    running = false;
-    ready = false;
-    runButton.disabled = false;
-    runButton.textContent = "▶ 実行";
+    stopWorker();
+    resetButton();
     setStatus("実行環境エラー", "error");
-    showOutput(event.message || "Python実行環境でエラーが発生しました。");
+    showOutput("Python実行環境でエラーが発生しました。\n" + (event.message || "詳細不明のエラー"));
   };
   return worker;
 }
 function execute(){
-  if(!ready || !worker) return;
+  if(!ready || !worker || running) return;
   running = true;
   runButton.disabled = true;
   runButton.textContent = "実行中…";
   setStatus("実行中", "running");
   showOutput("Pythonコードを実行しています…");
   timeoutId = setTimeout(() => {
-    if(worker) worker.terminate();
-    worker = null;
-    ready = false;
-    running = false;
-    runButton.disabled = false;
-    runButton.textContent = "▶ 実行";
+    stopWorker();
+    resetButton();
     setStatus("タイムアウト", "error");
     showOutput("実行時間が10秒を超えたため停止しました。\n無限ループや処理量が大きすぎないか確認してください。");
   }, 10000);
   worker.postMessage({type:"run",code:codeInput.value,stdin:stdinInput.value});
 }
-runButton.addEventListener("click", () => {
+runButton?.addEventListener("click", () => {
   if(running) return;
   if(!codeInput.value.trim()){
     setStatus("コードが空です", "error");
@@ -89,10 +107,20 @@ runButton.addEventListener("click", () => {
     return;
   }
   if(ready){ execute(); return; }
+
   running = true;
   runButton.disabled = true;
-  runButton.textContent = "環境準備中…";
+  runButton.textContent = "Python準備中…";
   setStatus("Pythonを読み込み中", "running");
-  showOutput("初回はPython実行環境をダウンロードします。しばらくお待ちください。");
-  createWorker().postMessage({type:"init"});
+  showOutput("初回はPython実行環境を読み込みます。数十秒かかる場合があります。");
+
+  const activeWorker = createWorker();
+  if(!activeWorker) return;
+  initTimeoutId = setTimeout(() => {
+    stopWorker();
+    resetButton();
+    setStatus("読み込みタイムアウト", "error");
+    showOutput("Python実行環境の読み込みが60秒以内に完了しませんでした。\nページを再読み込みして、通信環境を確認してください。");
+  }, 60000);
+  activeWorker.postMessage({type:"init"});
 });
