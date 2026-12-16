@@ -31,7 +31,7 @@
       <div class="sidebar-bottom">
         <div class="sidebar-note"><span class="live-dot"></span><div><strong>ローカル環境</strong><small>データはこの端末に保存</small></div></div>
         
-        <div class="sidebar-footer">BUILT FOR PROBLEM SOLVERS<br>VERSION 0.1.0 · FOUNDATION</div>
+        <div class="sidebar-footer">BUILT FOR PROBLEM SOLVERS<br>VERSION 0.3.0 · STABLE</div>
       </div>
     </aside>
 
@@ -120,7 +120,7 @@ print(sum(a))</textarea></div><div class="python-suggestions" id="pythonSuggesti
         <div class="profile-columns"><section class="data-panel"><div class="panel-heading"><div><span class="mini-label">RATING HISTORY</span><h2>レーティング推移</h2></div><span class="data-source">AtCoder公開データ</span></div><div id="ratingChart" class="rating-chart"><div class="chart-empty">AtCoderユーザー名を登録してデータを読み込んでください。</div></div></section><section class="data-panel"><div class="panel-heading"><div><span class="mini-label">RECENT CONTESTS</span><h2>最近のコンテスト</h2></div></div><div id="contestList" class="contest-list"><div class="chart-empty">コンテスト結果はここに表示されます。</div></div></section></div>
         <section class="data-panel practice-panel"><div class="panel-heading"><div><span class="mini-label">PRACTICE TRACKER</span><h2>精進記録</h2></div><button class="text-button" id="refreshAtcoder">データを更新 ↻</button></div><div class="practice-summary"><div><strong id="recentAc">—</strong><span>直近90日間のAC</span></div><div><strong id="difficultyStats">—</strong><span>難易度データ</span></div><div><strong id="lastSynced">未取得</strong><span>最終更新</span></div></div><p class="data-disclaimer">精進記録は公開提出データから集計します。現段階では直近90日間・取得可能な最大500件を対象とします。データ提供元の仕様やアクセス制限により、取得できない場合があります。</p></section>
       </section>
-      <footer class="main-footer"><span>AlgoNavi <b>0.2.0</b></span><span>MADE FOR THINKING, BUILT FOR SOLVING.</span><span>© 2026 ALGONAVI</span></footer>
+      <footer class="main-footer"><span>AlgoNavi <b>0.3.0</b></span><span>MADE FOR THINKING, BUILT FOR SOLVING.</span><span>© 2026 ALGONAVI</span></footer>
     </main>
   </div>
   <dialog class="account-dialog settings-dialog" id="profileSettingsDialog"><div class="account-dialog-head"><div><div class="eyebrow">YOUR WORKSPACE</div><h2>プロフィール・設定</h2><p>アカウント情報とAlgoNaviの表示設定を管理します。</p></div><button class="dialog-close" id="profileSettingsClose" type="button" aria-label="閉じる">×</button></div><form id="profileSettingsForm"><div class="avatar-editor"><div class="avatar-preview" id="profileAvatarPreview"><span>U</span></div><div class="avatar-editor-copy"><strong>プロフィール画像</strong><small>選択した画像は自動で圧縮して保存します。</small><div class="avatar-actions"><label class="avatar-upload-button" for="profileAvatarInput">画像を選択</label><button type="button" id="profileAvatarRemove" class="avatar-remove-button">画像を削除</button></div><input id="profileAvatarInput" type="file" accept="image/png,image/jpeg,image/webp" hidden></div></div><label>表示名<input id="profileDisplayName" type="text" maxlength="24" autocomplete="nickname" placeholder="表示名"></label><label>メールアドレス<input id="profileEmail" type="email" readonly></label><label>テーマ<select id="profileTheme"><option value="light">ライト</option><option value="dark">ダーク</option></select></label><button class="button button-primary account-submit" type="submit" id="profileSettingsSave">変更を保存</button><p class="account-message" id="profileSettingsMessage" role="status"></p></form><p class="account-privacy">表示名はログイン中のFirebaseアカウントに保存されます。テーマはこの端末に保存されます。</p></dialog><dialog class="account-dialog" id="accountDialog"><div class="account-dialog-head"><div><div class="eyebrow">ALGONAVI ACCOUNT</div><h2 id="accountTitle">ログイン</h2><p id="accountLead">アカウントにログインして学習データを同期します。</p></div><button class="dialog-close" id="accountClose" type="button" aria-label="閉じる">×</button></div><form id="accountForm"><label id="displayNameField" hidden>表示名<input id="displayName" type="text" maxlength="24" autocomplete="nickname" placeholder="AlgoNaviユーザー"></label><label>メールアドレス<input id="accountEmail" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>パスワード<input id="accountPassword" type="password" minlength="6" autocomplete="current-password" required placeholder="6文字以上"></label><button class="button button-primary account-submit" id="accountSubmit" type="submit">ログイン</button><p class="account-message" id="accountMessage" role="status"></p></form><div class="account-dialog-foot"><button id="resetPasswordButton" type="button">パスワードを忘れた場合</button><button id="switchAccountMode" type="button">初めての方はこちら</button></div><p class="account-privacy">ログインすると、学習データと設定があなたのアカウントに同期されます。</p></dialog><script>
@@ -147,7 +147,7 @@ print(sum(a))</textarea></div><div class="python-suggestions" id="pythonSuggesti
   }, true);
 })();
 </script>
-<script src="js/app.js?v=atcoder-connection-fix-20261216-2"></script><script>
+<script src="js/app.js?v=library-atcoder-status-20261216-3"></script><script>
 (() => {
   const button=document.getElementById("runCode"), code=document.getElementById("codeInput");
   const stdin=document.getElementById("stdinInput"), output=document.getElementById("codeOutput");
