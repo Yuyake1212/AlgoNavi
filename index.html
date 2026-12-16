@@ -249,6 +249,24 @@ print(sum(a))</textarea></div><div class="python-suggestions" id="pythonSuggesti
       if(e.key==="Escape"){hideSuggestions();return;}
     }
     const pairs={"(":")","[":"]","{":"}",'"':'"',"'":"'"};const s=code.selectionStart,t=code.selectionEnd;
+    // Enter: keep the current indentation, and add one level after Python block headers.
+    if(e.key==="Enter"&&s===t){
+      const before=code.value.slice(0,s);
+      const lineStart=before.lastIndexOf("\\n")+1;
+      const currentLine=before.slice(lineStart);
+      const indent=(currentLine.match(/^\\s*/)||[""])[0];
+      let nextIndent=indent;
+      if(/^\\s*$/.test(currentLine)){
+        nextIndent=indent.slice(0,Math.max(0,indent.length-4));
+      }else if(/:\\s*(?:#.*)?$/.test(currentLine)){
+        nextIndent=indent+"    ";
+      }
+      e.preventDefault();
+      code.setRangeText("\\n"+nextIndent,s,t,"end");
+      code.dispatchEvent(new Event("input",{bubbles:true}));
+      hideSuggestions();
+      return;
+    }
     if(e.key==="Tab"){e.preventDefault();insertAtCursor("    ");return;}
     if(e.key==="Backspace"&&s===t){const ch=code.value[s-1],close=pairs[ch];if(close&&code.value[s]===close){e.preventDefault();code.setRangeText("",s-1,s+1,"end");code.dispatchEvent(new Event("input",{bubbles:true}));return;}}
     if(pairs[e.key]&&s===t){
