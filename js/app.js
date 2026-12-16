@@ -3,12 +3,13 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const pageNames={diagnosis:"アルゴリズム診断",editor:"コード実行",library:"アルゴリズム学習",profile:"AtCoder実績"};
 function toast(m){const n=document.createElement("div");n.className="toast";n.textContent=m;document.body.append(n);setTimeout(()=>n.remove(),3200);}
 function changed(){window.dispatchEvent(new CustomEvent("algonavi:local-change"));}
-function showPage(name){if(!pageNames[name])return;$$(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));$$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===name));$("#currentCrumb").textContent=pageNames[name];$("#sidebar").classList.remove("open");window.scrollTo({top:0,behavior:"smooth"});history.replaceState(null,"","#"+name);}
+function showPage(name,updateUrl=true){if(!pageNames[name])return;$(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));$(".nav-item").forEach(b=>{const active=b.dataset.page===name;b.classList.toggle("active",active);b.setAttribute("aria-current",active?"page":"false");});$("#currentCrumb").textContent=pageNames[name];$("#sidebar").classList.remove("open");if(updateUrl&&location.hash!=="#"+name)history.pushState({page:name},"","#"+name);window.scrollTo({top:0,behavior:"smooth"});}
 $$("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 $$("[data-goto]").forEach(b=>b.addEventListener("click",()=>document.getElementById(b.dataset.goto)?.scrollIntoView({behavior:"smooth"})));
-$("#mobileMenu").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));
+$("#mobileMenu")?.addEventListener("click",()=>$("#sidebar").classList.toggle("open"));
+window.addEventListener("popstate",()=>{const name=location.hash.slice(1);showPage(pageNames[name]?name:"diagnosis",false);});
 if(localStorage.getItem("algonavi-theme")==="dark")document.body.classList.add("dark");
-$("#themeToggle").addEventListener("click",()=>{document.body.classList.toggle("dark");localStorage.setItem("algonavi-theme",document.body.classList.contains("dark")?"dark":"light");changed();});
+$("#themeToggle")?.addEventListener("click",()=>{document.body.classList.toggle("dark");localStorage.setItem("algonavi-theme",document.body.classList.contains("dark")?"dark":"light");changed();});
 const code=$("#codeInput"),stdin=$("#stdinInput");if(localStorage.getItem("algonavi-code"))code.value=localStorage.getItem("algonavi-code");if(localStorage.getItem("algonavi-stdin")!==null)stdin.value=localStorage.getItem("algonavi-stdin");
 code.addEventListener("input",()=>{localStorage.setItem("algonavi-code",code.value);changed();});stdin.addEventListener("input",()=>{localStorage.setItem("algonavi-stdin",stdin.value);changed();});
 const templates={python:"n = int(input())\na = list(map(int, input().split()))\n\nprint(sum(a))",cpp:"#include <bits/stdc++.h>\nusing namespace std;\nint main(){\n int n; cin>>n; long long s=0;\n for(int i=0;i<n;i++){long long x;cin>>x;s+=x;}\n cout<<s<<endl;\n}"};
@@ -26,5 +27,5 @@ function connectAtcoder(){const u=$("#atcoderUsername").value.trim();if(!u){toas
 $("#saveAtcoder").addEventListener("click",connectAtcoder);$("#refreshAtcoder").addEventListener("click",()=>{const u=$("#atcoderUsername").value.trim();if(u)loadAtcoder(u,true);});
 function loadSavedAtcoder(){const u=localStorage.getItem("algonavi-atcoder");if(u){$("#atcoderUsername").value=u;loadAtcoder(u);}}
 window.addEventListener("algonavi:cloud-loaded",()=>{if(localStorage.getItem("algonavi-theme")==="dark")document.body.classList.add("dark");else document.body.classList.remove("dark");code.value=localStorage.getItem("algonavi-code")||code.value;stdin.value=localStorage.getItem("algonavi-stdin")||stdin.value;loadSavedAtcoder();});
-const initial=location.hash.slice(1);if(pageNames[initial])showPage(initial);loadSavedAtcoder();
+const initial=location.hash.slice(1);showPage(pageNames[initial]?initial:"diagnosis",false);loadSavedAtcoder();
 })();
