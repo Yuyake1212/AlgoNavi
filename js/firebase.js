@@ -72,6 +72,8 @@ function showAccount(user) {
   accountButton.classList.toggle("signed-in", signedIn);
   accountButton.setAttribute("aria-label", signedIn ? "アカウントメニュー" : "ログイン / 登録");
   logoutButton.hidden = !signedIn;
+  $("#menuUserName").textContent = signedIn ? (user.displayName || "ユーザー") : "ゲスト";
+  $("#menuUserEmail").textContent = signedIn ? (user.email || "メールアドレス未設定") : "ログインしていません";
 }
 function localSnapshot() {
   const keys = ["algonavi-theme", "algonavi-code", "algonavi-stdin", "algonavi-language", "algonavi-atcoder"];
@@ -133,6 +135,61 @@ function errorMessage(error) {
 
 window.addEventListener("algonavi:local-change", syncLocalToCloud);
 
+const profileDialog = $("#profileSettingsDialog");
+const profileForm = $("#profileSettingsForm");
+const profileMessage = $("#profileSettingsMessage");
+function openProfileSettings() {
+  if (!currentUser) return openAccount();
+  $("#profileDisplayName").value = currentUser.displayName || "";
+  $("#profileEmail").value = currentUser.email || "";
+  $("#profileTheme").value = localStorage.getItem("algonavi-theme") || "light";
+  profileMessage.textContent = "";
+  profileMessage.classList.remove("error");
+  accountMenu.hidden = true;
+  if (!profileDialog.open) profileDialog.showModal();
+}
+$("#profileSettingsButton").addEventListener("click", openProfileSettings);
+$("#profileSettingsClose").addEventListener("click", () => profileDialog.close());
+profileDialog.addEventListener("click", event => {
+  if (event.target === profileDialog) profileDialog.close();
+});
+profileForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!currentUser || !auth) return;
+  const displayName = $("#profileDisplayName").value.trim();
+  const theme = $("#profileTheme").value;
+  const save = $("#profileSettingsSave");
+  save.disabled = true;
+  profileMessage.textContent = "保存しています…";
+  profileMessage.classList.remove("error");
+  try {
+    await updateProfile(currentUser, { displayName });
+    await currentUser.reload();
+    currentUser = auth.currentUser;
+    localStorage.setItem("algonavi-theme", theme);
+    document.body.classList.toggle("dark", theme === "dark");
+    showAccount(currentUser);
+    window.dispatchEvent(new CustomEvent("algonavi:local-change"));
+    profileMessage.textContent = "設定を保存しました。";
+    setSyncStatus("設定を保存しました");
+  } catch (error) {
+    console.error("Profile settings update failed:", error);
+    profileMessage.textContent = errorMessage(error);
+    profileMessage.classList.add("error");
+  } finally {
+    save.disabled = false;
+  }
+});
+$("#menuAtcoderButton").addEventListener("click", () => {
+  accountMenu.hidden = true;
+  document.querySelector('[data-page="profile"]')?.click();
+});
+$("#menuThemeButton").addEventListener("click", () => {
+  accountMenu.hidden = true;
+  document.body.classList.toggle("dark");
+  localStorage.setItem("algonavi-theme", document.body.classList.contains("dark") ? "dark" : "light");
+  window.dispatchEvent(new CustomEvent("algonavi:local-change"));
+});
 accountButton.addEventListener("click", () => {
   if (!currentUser) openAccount();
   else accountMenu.hidden = !accountMenu.hidden;
