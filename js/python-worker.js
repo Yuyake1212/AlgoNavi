@@ -49,7 +49,7 @@ __algonavi_result = __an_buffer.getvalue()
     const result = py.globals.get("__algonavi_result");
     const output = result ? result.toString() : "";
     if(result && result.destroy) result.destroy();
-    self.postMessage({type:"result",output:output || "(出力なし)"});
+    const hadError = Boolean(py.globals.get("__algonavi_had_error"));\n    self.postMessage({type:hadError ? "error" : "result",output:output || "(出力なし)"});
   }catch(error){
     self.postMessage({type:"error",message:String(error && error.message || error)});
   }
